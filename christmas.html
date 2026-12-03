@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Mountains+of+Christmas:wght@700&family=Pacifico&family=Press+Start+2P&family=Bungee&display=swap">
+<style>
+html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+:root{
+  --bg:#eef5ff; --shelf:#ffffff; --ink:#1f2a44; --muted:#5d6b88; --line:#d6e2f5;
+  --accent:#ff5c8a; --accent-ink:#ffffff; --sky:#3d8bff; --tag:#fff2f6; --new:#ffb800;
+  --common:#5d8f6a; --rare:#3d7fe0; --legend:#c98a00; --coal:#2b2b33;
+  --display:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+  --mono:ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1628; --shelf:#18223a; --ink:#eaf0ff; --muted:#9fb0d2; --line:#2a3758;
+  --accent:#ff6f98; --accent-ink:#1a0d14; --sky:#78acff; --tag:#2a1f33; --new:#ffc93d;
+  --common:#7fc293; --rare:#78acff; --legend:#ffc93d; --coal:#c9cfdd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1628; --shelf:#18223a; --ink:#eaf0ff; --muted:#9fb0d2; --line:#2a3758;
+  --accent:#ff6f98; --accent-ink:#1a0d14; --sky:#78acff; --tag:#2a1f33; --new:#ffc93d;
+  --common:#7fc293; --rare:#78acff; --legend:#ffc93d; --coal:#c9cfdd; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.preview-note{background:#ffb800;color:#2b1d00;font-weight:800;text-align:center;padding:6px 16px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+header{display:grid;gap:14px;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.5px;text-wrap:balance}
+h1 span{color:var(--accent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,32px);margin:34px 0 10px}
+.lede{margin:0;color:var(--muted);font-weight:700;max-width:62ch}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:4px}
+.how div{background:var(--shelf);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+.how b{display:block;font-family:var(--display);font-weight:600;font-size:17px;margin-bottom:2px}
+.how p{margin:0;color:var(--muted);font-size:14.5px;font-weight:700}
+code{font-family:var(--mono);font-size:.92em;background:var(--tag);color:var(--accent);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--shelf);border:2px solid var(--line);border-radius:999px;padding:0 16px;min-width:0}
+.search:focus-within{border-color:var(--sky)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:11px 0;outline:none;min-width:0}
+.search svg{flex:none;color:var(--muted)}
+.updated{flex-basis:100%;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:-4px}
+.chip{border:2px solid var(--line);background:var(--shelf);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.row:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.matches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.empty{padding:26px 0;text-align:center;color:var(--muted);font-weight:800}
+
+/* plushie wearing its outfit */
+.pl{position:relative;flex:none}
+.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.pl svg.xm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pl.none{display:grid;place-items:center;border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-family:var(--display);font-weight:700;font-size:22px}
+.xm .xm-tw{animation:xm-tw 1.7s ease-in-out infinite}
+@keyframes xm-tw{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* someone's collection */
+.profile{position:relative;display:flex;gap:22px;align-items:flex-end;background:var(--shelf);border:1.5px solid var(--line);border-radius:22px;padding:18px 22px;min-height:200px;overflow:hidden}
+.pf-info{display:grid;gap:6px;min-width:0;flex:1}
+.pf-info .nm{font-family:var(--display);font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:800;color:var(--muted)}
+.meta b{color:var(--ink)}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;max-width:420px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffb800);border-radius:99px}
+.wearing{font-weight:700;color:var(--muted);font-size:14.5px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:14px}
+.tile{position:relative;background:var(--shelf);border:1.5px solid var(--line);border-radius:18px;padding:10px 8px 10px;display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.tile svg.xm-icon{width:78px;height:62px;overflow:visible}
+.tile .tn{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.15}
+.tile .when{font-size:12px;font-weight:700;color:var(--muted)}
+.tier{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:1px 8px;color:#fff}
+.tier.common{background:var(--common)}.tier.rare{background:var(--rare)}.tier.legendary{background:var(--legend);color:#2b1d00}
+.tier.mythic{background:linear-gradient(90deg,#ff5c8a,#ffb800,#3fbf6a,#3d7fe0,#9b5de5);color:#fff}
+.tile.mythic{border-color:#ff5c8a;box-shadow:0 0 0 2px #ffb80066,0 0 16px #ff5c8a55}
+.tile.legendary{border-color:var(--legend);box-shadow:0 0 0 2px color-mix(in srgb,var(--legend) 35%,transparent)}
+.tile.rare{border-color:color-mix(in srgb,var(--rare) 55%,var(--line))}
+.tile.unknown{background:transparent;border-style:dashed;color:var(--muted);align-content:center;min-height:132px}
+.tile.unknown .q{font-family:var(--display);font-weight:700;font-size:44px;line-height:1}
+.cos{margin-top:12px;font-weight:700;color:var(--muted);font-size:14.5px}
+
+/* leaderboard */
+.lb-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:34px 0 10px}
+.lb-head h2,.gal-head h2{margin:0}
+.gal-head{margin:14px 0 0}
+.guide-link{justify-self:start;font-family:var(--display);font-weight:600;font-size:17px;color:var(--accent-ink);background:var(--accent);text-decoration:none;border-radius:999px;padding:9px 18px}
+.guide-link:hover{filter:brightness(1.05)}
+.guide-link:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.lb-head .note{color:var(--muted);font-weight:700;font-size:14px}
+ol.lb{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.row{position:relative;display:grid;grid-template-columns:52px auto minmax(0,1fr) auto auto;align-items:center;gap:14px;background:var(--shelf);border:1.5px solid var(--line);border-radius:16px;padding:8px 16px;cursor:pointer;overflow:hidden}
+.row:hover{border-color:var(--accent)}
+.row.me{outline:3px solid var(--accent);outline-offset:1px}
+.rk{font-family:var(--display);font-weight:700;font-size:24px;text-align:center;font-variant-numeric:tabular-nums}
+.row:nth-child(1) .rk{color:#d9a400}.row:nth-child(2) .rk{color:#8d9aab}.row:nth-child(3) .rk{color:#c0783a}
+.who{display:grid;min-width:0}
+.who .nm{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.15;overflow-wrap:anywhere}
+.plat{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.score{display:grid;justify-items:end;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score .prog{width:110px;height:8px}
+.coal{display:flex;align-items:center;gap:5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--coal);min-width:52px;justify-content:flex-end}
+.coal svg{flex:none}
+.row.has-bn{min-height:200px;padding:14px 20px;align-items:end}
+.row.has-bn .who,.row.has-bn .score,.row.has-bn .coal,.row.has-bn .rk,.profile.has-bn .pf-info{background:rgba(10,14,28,.58);color:#fff;border-radius:14px;padding:6px 12px;backdrop-filter:blur(3px)}
+.has-bn .plat,.has-bn .meta,.has-bn .wearing{color:#d6def0}.has-bn .meta b{color:#fff}
+.has-bn .coal{color:#fff}
+@media (max-width:640px){
+  .row{grid-template-columns:40px auto minmax(0,1fr);gap:10px}
+  .score,.coal{grid-column:2/-1;justify-self:start;justify-items:start}
+  .row.has-bn{min-height:0}
+  .profile{flex-direction:column;align-items:flex-start}
+}
+
+/* website cosmetics: name fonts */
+.nf-xmas{font-family:'Mountains of Christmas',cursive!important;font-weight:700!important}
+.nf-script{font-family:'Pacifico',cursive!important;font-weight:400!important}
+.nf-pixel{font-family:'Press Start 2P',monospace!important;font-size:.72em!important;line-height:1.5!important}
+.nf-bold{font-family:'Bungee',sans-serif!important;font-weight:400!important}
+/* name effects */
+.fx-gold{background:linear-gradient(100deg,#a77a10 0%,#f2c94c 28%,#fff7d1 42%,#f2c94c 56%,#a77a10 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 3.2s linear infinite}
+.fx-frost{color:#1f86e0!important;text-shadow:0 0 8px rgba(120,205,255,.95),0 0 2px #fff}
+.has-bn .fx-frost{color:#e9f7ff!important;text-shadow:0 0 10px #59bfff,0 0 3px #9fe0ff}
+.fx-candy{background:repeating-linear-gradient(135deg,#e0303d 0 7px,#ffffff 7px 14px);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:1px #a3101c}
+.fx-twinkle{animation:twinkle 1.8s ease-in-out infinite}
+.fx-twinkle::after{content:" ✦";color:#f2b900;animation:twinkle 1.8s ease-in-out infinite reverse}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes twinkle{0%,100%{text-shadow:0 0 0 rgba(255,200,40,0)}50%{text-shadow:0 0 12px rgba(255,200,40,.95)}}
+/* banners (background of their row) */
+.bn-snow{background:radial-gradient(circle,#fff 0 1.6px,transparent 2.6px) 0 0/46px 46px,radial-gradient(circle,#fff 0 1px,transparent 2px) 23px 17px/31px 31px,linear-gradient(#0d1b3d,#2b4f86);animation:snowfall 9s linear infinite}
+.bn-candy{background:repeating-linear-gradient(135deg,#d3202e 0 26px,#fbf6ef 26px 52px)}
+.bn-aurora{background:linear-gradient(120deg,#06142e,#0b3d4a 30%,#1fa37a 48%,#7b4bd1 66%,#0b3d4a 82%,#06142e);background-size:300% 100%;animation:aurora 12s ease-in-out infinite alternate}
+.bn-fireplace{background:radial-gradient(ellipse 60% 70% at 50% 115%,#ffd27a 0,#ff7a1a 30%,#a3240e 58%,transparent 80%),repeating-linear-gradient(0deg,#4a2116 0 26px,#2e130c 26px 29px)}
+.bn-gingerbread{background:radial-gradient(circle at 50% 0,#fffaf0 0 10px,transparent 11px) 0 -2px/30px 16px repeat-x,radial-gradient(circle,#ff5560 0 4px,transparent 5px) 12px 60px/64px 64px,radial-gradient(circle,#ffffff 0 3px,transparent 4px) 44px 92px/64px 64px,linear-gradient(#c27a3a,#8a4a1c)}
+@keyframes snowfall{to{background-position:0 46px,23px 48px,0 0}}
+@keyframes aurora{to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.fx-gold,.fx-twinkle,.fx-twinkle::after,.bn-snow,.bn-aurora,.xm .xm-tw{animation:none}}
+footer{margin-top:28px;color:var(--muted);font-weight:700;font-size:14.5px}
+
+/* website cosmetics they own */
+h3{font-family:var(--display);font-weight:700;font-size:20px;margin:22px 0 0}
+.tile .sw{width:96px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:24px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.tile .sw.bn{background-size:cover;background-position:center}
+.tile.cosm{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+
+/* dress-up */
+.pf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--shelf);color:var(--ink);border:2px solid var(--line)}
+.has-bn .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.dress{margin-top:16px;background:var(--shelf);border:2px solid var(--accent);border-radius:22px;padding:18px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px}
+.dress .stagebox{display:grid;gap:10px;align-content:start;justify-items:center}
+.dress .stagebox .row{cursor:default;width:100%;grid-template-columns:minmax(0,1fr)}
+.dress .stagebox .row.has-bn{min-height:110px}
+.spots{display:grid;gap:12px;align-content:start}
+.spot b{display:block;font-family:var(--display);font-weight:600;font-size:15px;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:4px 10px 4px 6px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--tag)}
+.opt svg.xm-icon{width:34px;height:28px;overflow:visible}
+.opt .mini{width:34px;height:24px;border-radius:6px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:13px}
+.opt.none{padding:4px 12px;color:var(--muted)}
+.dnote{min-height:1.4em;font-weight:800;color:var(--accent);font-size:14px}
+.cmdbox{grid-column:1/-1;display:grid;gap:6px}
+.cmd{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.cmd output{flex:1 1 260px;min-width:0;font-family:var(--mono);font-size:15px;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+.cmdhelp{color:var(--muted);font-weight:700;font-size:14px}
+@media (max-width:640px){.dress{grid-template-columns:minmax(0,1fr)}}
+
+/* tabs + community gallery (the Gallery tab stays hidden until someone unlocks the first picture) */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
+.tabs .chip{font-family:var(--display);font-weight:600;font-size:17px;padding:8px 18px}
+
+.gal-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gal-head .note{color:var(--muted);font-weight:700;font-size:14.5px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:12px}
+.gcard{background:var(--shelf);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:grid;cursor:zoom-in;padding:0;font:inherit;color:inherit;text-align:left}
+.gcard:hover{border-color:var(--accent)}
+.gcard:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.gcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}
+.gcard .gi{padding:10px 14px 12px;display:grid;gap:2px}
+.gcard .gn{font-family:var(--display);font-weight:600;font-size:18px}
+.gcard .gw{font-size:14px;font-weight:700;color:var(--muted)}
+.gcard .ga{font-size:13.5px;font-weight:700;color:var(--muted)}
+.gcard .ga a,dialog.zoom p a{color:var(--accent);font-weight:800}
+.gcard .gpend{aspect-ratio:4/3;display:grid;place-items:center;align-content:center;gap:6px;padding:16px;text-align:center;background:var(--line);color:var(--muted);font-weight:700;font-size:14.5px}
+.gcard .gpend .q{font-size:34px;line-height:1}
+.gcard.pending{cursor:default}
+.gcard.locked{cursor:default;border-style:dashed;place-items:center;min-height:200px;color:var(--muted);font-family:var(--display);font-weight:700}
+.gcard.locked .q{font-size:44px;line-height:1}
+/* Hazu's avatar outfits: hidden until someone unlocks one */
+.ava{margin-top:26px}
+.ava-list{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.ava-card{display:flex;gap:14px;align-items:center;background:var(--shelf);border:1.5px solid var(--line);border-radius:18px;padding:12px 18px 12px 12px}
+.ava-card .ap{width:84px;height:84px;border-radius:14px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;font-size:46px}
+.ava-card .an{font-family:var(--display);font-weight:600;font-size:19px}
+.ava-card .aw{font-size:14px;font-weight:700;color:var(--muted)}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:min(96vw,1600px);max-height:94vh}
+dialog.zoom::backdrop{background:rgba(5,8,18,.82)}
+dialog.zoom img{display:block;max-width:min(96vw,1600px);max-height:86vh;border-radius:14px}
+dialog.zoom p{margin:8px 0 0;color:#fff;font-weight:800;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Plushie <span>Christmas</span> Collection</h1>
+    <p class="lede">Pull for Christmas things for your plushie, collect them all, and see who's been naughty. Search your name to see what you've got.</p>
+    <div class="how">
+      <div><b>Pull</b><p>During gacha time 🎁 Twitch: the channel points reward. YouTube: <code>!redeem Christmas pull</code>. Every pull gives 3 random things.</p></div>
+      <div><b>Dress up</b><p>Find your name, press "Dress up", pick your look and paste the command it gives you in chat, like <code>!wear hat scarf_blue</code>.</p></div>
+      <div><b>Coal?</b><p>Santa thinks you've been naughty. Coal doesn't count for the ranking, but we keep score anyway.</p></div>
+    </div>
+    <a class="guide-link" href="index.html">← All plushies</a>
+  </header>
+
+  <div class="bar">
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search your name…" autocomplete="off">
+    </label>
+    <div class="updated" id="updated"></div>
+  </div>
+
+  <div class="matches" id="matches"></div>
+  <div class="empty" id="nobody" hidden>Nobody with that name has pulled yet.</div>
+  <section id="me" hidden></section>
+
+  <section class="ava" id="ava" hidden>
+    <h2>Hazu's outfits</h2>
+    <p class="lede">Outfits for Hazu, hidden in the presents. Whoever unlocks one makes Hazu wear it on stream.</p>
+    <div class="ava-list" id="ava-list"></div>
+  </section>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button class="chip" data-tab="board" aria-pressed="true">Leaderboard</button>
+    <button class="chip" data-tab="gallery" aria-pressed="false">Community gallery</button>
+  </nav>
+  <section id="gallery-tab" hidden>
+    <div class="gal-head"><h2>Community gallery</h2><span class="note" id="galnote"></span></div>
+    <p class="lede">Rare pictures hidden in the presents. When someone unlocks one, everyone can use it as their banner, and the gallery remembers who found it.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+  <dialog class="zoom" id="zoom"><img alt=""><p></p></dialog>
+  <div id="board-tab">
+  <div class="lb-head">
+    <h2>Leaderboard</h2>
+    <button class="chip" data-sort="items" aria-pressed="true">Most items</button>
+    <button class="chip" data-sort="coal" aria-pressed="false">Most coal</button>
+    <span class="note" id="lbnote"></span>
+  </div>
+  <ol class="lb" id="lb"></ol>
+  <footer>Ties go to whoever got there first.</footer>
+  </div>
+</div>
+
+<script>window.GACHA_PLUSH_DIR = 'gacha/plush/'; window.GACHA_ASSET_DIR = 'gacha/'; window.GACHA_DATA_URL = 'gacha/gacha.json'; window.GACHA_LIVE_URL = 'https://plushie-room-default-rtdb.firebaseio.com/gacha.json';</script>
+<script src="gacha/xmas_fit.js"></script>
+<script src="gacha/xmas_adjust.js" onerror="this.remove()"></script>
+<script src="gacha/plushie_xmas.js"></script>
+<script src="gacha/items.js"></script>
+<script>
+// Preview: pictures straight from the Plushies folder. On the real site they'd come from the website's own folder
+// (full pictures, not the cropped thumbs, so the accessories line up).
+const IMG = n => (window.GACHA_PLUSH_DIR || '../../') + encodeURIComponent(n) + '.png';
+// pictures named in the catalog / collection file (banners/..., gallery/...), relative to GACHA_ASSET_DIR on the website
+const ASSET = p => /^(https?:|data:|\/)/i.test(p) ? p : (window.GACHA_ASSET_DIR || '') + p;
+const XM = window.PlushieXmas, FIT = window.PLUSHIE_XMAS_FIT || {}, CATALOG = window.GACHA_CATALOG;
+const TOP = 50, YT_MAX = 200;                      // YouTube chat messages stop at 200 characters
+const small = matchMedia('(max-width:640px)');
+
+// ---------- catalog (gacha_catalog.js) ----------
+const CAT = CATALOG.items.map(it => ({ id: it.id, name: it.name, tier: it.tier, base: it.draw, st: it.look | 0, kind: 'item' }));
+const COSM = [].concat(
+  (CATALOG.banners || []).map(c => Object.assign({ kind: 'banner' }, c)),
+  (CATALOG.fonts || []).map(c => Object.assign({ kind: 'font' }, c)),
+  (CATALOG.effects || []).map(c => Object.assign({ kind: 'fx' }, c)));
+const BY_ID = Object.fromEntries(CAT.concat(COSM).map(c => [c.id, c]));
+// Community banners come from the collection file (only the unlocked ones are ever in it)
+let COMMUNITY = [], COM_TOTAL = 0, AVATAR = [];
+const TOTAL = CAT.length;
+const SPOTS = { tint: 'Plush effect', face: 'Face', ears: 'Ears', head: 'Head', clip: 'Hair clip', neck: 'Neck', wrap: 'Gift wrap', lights: 'Lights', sparkle: 'When they talk: sparkle', breath: 'When they talk: frosty breath',
+  banner: 'Banner (your row on this page)', font: 'Name font', fx: 'Name effect' };
+const spotOf = c => c.kind !== 'item' ? c.kind : XM && XM.ITEMS[c.base] ? XM.ITEMS[c.base].slot : c.base;
+const KIND_WORD = { banner: 'banner', font: 'name font', fx: 'name effect' };
+// What someone may wear: what they own, plus every community banner someone has unlocked
+function canWear(u) {
+  const can = Object.assign({}, u.own);
+  for (const c of COMMUNITY) if (!can[c.id]) can[c.id] = c.at;
+  return can;
+}
+// fonts added to the catalog with a Google font name get loaded here
+const extraFonts = COSM.filter(c => c.font).map(c => 'family=' + encodeURIComponent(c.font).replace(/%20/g, '+'));
+if (extraFonts.length) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + extraFonts.join('&') + '&display=swap'; document.head.appendChild(l); }
+
+// Rules: one thing per spot, plus the "notTogether" pairs. Later picks win, like typing !wear again.
+const match = (pat, id) => pat.endsWith('*') ? id.startsWith(pat.slice(0, -1)) : pat === id;
+const clash = (a, b) => ((CATALOG.rules || {}).notTogether || []).some(([x, y]) => (match(x, a) && match(y, b)) || (match(x, b) && match(y, a)));
+function resolve(ids, own) {
+  const kept = [], removed = [];
+  for (const id of ids) {
+    const c = BY_ID[id]; if (!c || !own[id] || kept.includes(c)) continue;
+    for (let i = kept.length - 1; i >= 0; i--) {
+      const k = kept[i];
+      if (spotOf(k) === spotOf(c)) { kept.splice(i, 1); }
+      else if (clash(k.id, c.id)) { kept.splice(i, 1); removed.push({ off: k, by: c }); }
+    }
+    kept.push(c);
+  }
+  return { kept, removed };
+}
+const worn = u => resolve(u.wear, canWear(u)).kept;
+const lookOf = list => ({ banner: list.find(c => c.kind === 'banner'), font: list.find(c => c.kind === 'font'), fx: list.find(c => c.kind === 'fx') });
+
+const COAL_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5 6 8.5l5-3 6 .8 4 4.7-.8 6.2-6 3.3-7.2-1z" fill="#2b2b33" stroke="#6b6f7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 10.5l3.2-2 4 .8M12 14l3.5-1" stroke="#8a8f9e" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day = t => new Date(t * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+// ---------- data ----------
+let people = [], byItems = [], byCoal = [], sortBy = 'items', current = null, dress = null;
+function load(d) {
+  COMMUNITY = (Array.isArray(d.community) ? d.community : []).filter(c => c && c.id && c.image && c.at)
+    .map(c => Object.assign({ kind: 'banner', community: true }, c));
+  COM_TOTAL = Math.max(+d.communityTotal || 0, COMMUNITY.length);
+  AVATAR = (Array.isArray(d.avatar) ? d.avatar : []).filter(a => a && a.id && a.name && a.n && a.at);
+  for (const c of COMMUNITY) BY_ID[c.id] = c;
+  const best = new Map();                          // same name on Twitch and YouTube: show the one with more items
+  for (const u of d.users || []) {
+    // Fill in anything missing so one odd entry in the file can't break the page
+    if (!u || typeof u.n !== 'string' || !u.n.trim()) continue;
+    u.own = u.own && typeof u.own === 'object' ? u.own : {};
+    u.wear = Array.isArray(u.wear) ? u.wear : [];
+    u.coal = +u.coal || 0; u.coalAt = +u.coalAt || 0; u.reached = +u.reached || 0; u.plush = u.plush || '';
+    u.count = Object.keys(u.own).filter(id => BY_ID[id] && BY_ID[id].kind === 'item').length;
+    const k = u.n.toLowerCase(), o = best.get(k);
+    if (!o || u.count > o.count || (u.count === o.count && u.reached < o.reached)) best.set(k, u);
+  }
+  people = [...best.values()];
+  byItems = people.slice().sort((a, b) => b.count - a.count || a.reached - b.reached);
+  byItems.forEach((u, i) => u.rank = i + 1);
+  byCoal = people.filter(u => u.coal > 0).sort((a, b) => b.coal - a.coal || a.coalAt - b.coalAt);
+  byCoal.forEach((u, i) => u.coalRank = i + 1);
+  const when = Date.parse(d.updated);
+  document.getElementById('updated').textContent = people.length + (people.length === 1 ? ' collector' : ' collectors') + (d.empty ? ' · no presents opened yet' : isNaN(when) ? '' : ' · updated ' + new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }));
+  renderBoard();
+  renderGallery();
+  renderAvatar();
+}
+
+// ---------- Hazu's avatar outfits ----------
+function renderAvatar() {
+  const box = document.getElementById('ava'), list = document.getElementById('ava-list');
+  box.hidden = !AVATAR.length; list.textContent = '';
+  for (const a of AVATAR.slice().sort((x, y) => x.at - y.at)) {
+    const c = document.createElement('div'); c.className = 'ava-card';
+    c.innerHTML = '<span class="ap"></span><span><span class="an"></span><br><span class="aw"></span></span>';
+    const ap = c.querySelector('.ap');
+    if (a.image) {
+      ap.style.backgroundImage = `url("${encodeURI(ASSET(a.image))}")`;
+      const probe = new Image(); probe.onerror = () => { ap.style.backgroundImage = ''; ap.textContent = '👗'; }; probe.src = encodeURI(ASSET(a.image));   // not on the website yet
+    } else ap.textContent = '👗';
+    c.querySelector('.an').textContent = a.name;
+    c.querySelector('.aw').textContent = `Unlocked by ${a.n} (${a.p === 'youtube' ? 'YouTube' : 'Twitch'}) · ${day(a.at)}`;
+    list.appendChild(c);
+  }
+}
+
+// ---------- community gallery ----------
+function renderGallery() {
+  const tabs = document.getElementById('tabs');
+  tabs.hidden = !COMMUNITY.length;
+  if (!COMMUNITY.length) { showTab('board'); return; }
+  document.getElementById('galnote').textContent = `${COMMUNITY.length} / ${COM_TOTAL} found`;
+  tabs.querySelector('[data-tab="gallery"]').textContent = `Community gallery (${COMMUNITY.length}/${COM_TOTAL})`;
+  const g = document.getElementById('gallery'); g.textContent = '';
+  for (const c of COMMUNITY.slice().sort((a, b) => b.at - a.at)) {
+    const b = document.createElement('button'); b.className = 'gcard';
+    b.innerHTML = `<img alt="" loading="lazy"><span class="gi"><span class="gn"></span><span class="gw"></span>${c.artist ? '<span class="ga"></span>' : ''}</span>`;
+    // A picture unlocked a few minutes ago may not be on the website yet (Streamer.bot uploads it right away, and
+    // GitHub takes a couple of minutes to publish it). Until it's there, the card says when to expect it, in the
+    // viewer's own time, and the artist credit stays hidden.
+    const img = b.querySelector('img'), fresh = Date.now() / 1000 - c.at < 3600;
+    img.onerror = () => {
+      const due = new Date((c.at + 5 * 60) * 1000), p = document.createElement('span');
+      const ga = b.querySelector('.ga'); if (ga) ga.remove();
+      p.className = 'gpend';
+      p.innerHTML = '<span class="q">🎁</span><span></span>';
+      p.lastChild.textContent = due > new Date()
+        ? 'Picture coming with the next website update, by about ' + due.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+        : 'Picture coming with the next website update, any minute now';
+      img.replaceWith(p); b.classList.add('pending');
+    };
+    img.src = encodeURI(ASSET(c.full || c.image)) + (fresh ? '?v=' + Math.floor(Date.now() / 60000) : '');   // fresh unlocks: never a cached "not found"
+    b.querySelector('.gn').textContent = c.name;
+    b.querySelector('.gw').textContent = `Unlocked by ${c.n} (${c.p === 'youtube' ? 'YouTube' : 'Twitch'}) · ${day(c.at)}`;
+    if (c.artist) artistEl(b.querySelector('.ga'), c);
+    b.addEventListener('click', () => { if (!b.classList.contains('pending')) zoom(c); });
+    g.appendChild(b);
+  }
+  for (let i = COMMUNITY.length; i < COM_TOTAL; i++) g.insertAdjacentHTML('beforeend', '<div class="gcard locked"><span class="q">?</span><span>still hidden in a present</span></div>');
+}
+// "Art by X", a link when there's a safe http(s) link
+function artistEl(el, c) {
+  el.append('Art by ');
+  if (/^https?:\/\//i.test(c.artistUrl || '')) {
+    const l = document.createElement('a'); l.href = c.artistUrl; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = c.artist;
+    l.addEventListener('click', e => e.stopPropagation());
+    el.appendChild(l);
+  } else el.append(c.artist);
+}
+function zoom(c) {
+  const z = document.getElementById('zoom');
+  z.querySelector('img').src = encodeURI(ASSET(c.full || c.image));
+  const zp = z.querySelector('p'); zp.textContent = `${c.name} · unlocked by ${c.n}` + (c.artist ? ' · ' : '');
+  if (c.artist) artistEl(zp, c);
+  z.showModal();
+}
+document.getElementById('zoom').addEventListener('click', e => { if (e.target.tagName !== 'A') e.currentTarget.close(); });
+function showTab(t) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+  document.getElementById('gallery-tab').hidden = t !== 'gallery';
+  document.getElementById('board-tab').hidden = t !== 'board';
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---------- drawing ----------
+function outfitOf(list) {
+  const o = { st: {} };
+  if (XM) for (const c of list) if (c.kind === 'item' && XM.ITEMS[c.base]) { o[XM.ITEMS[c.base].slot] = c.base; o.st[c.base] = c.st; }
+  return o;
+}
+function plushEl(u, h, list) {
+  const d = document.createElement('div'); d.className = 'pl';
+  const fn = u.plush + '.png', A = (FIT[fn] && FIT[fn].aspect) || 0.75;
+  d.style.height = h + 'px'; d.style.width = Math.round(h * A) + 'px';
+  if (!u.plush) { d.classList.add('none'); d.style.width = Math.round(h * 0.75) + 'px'; d.textContent = '?'; d.title = 'No plushie claimed yet'; return d; }
+  const img = new Image(); img.alt = ''; img.src = IMG(u.plush); d.appendChild(img);
+  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: outfitOf(list || worn(u)) });
+  return d;
+}
+// banner: built-in ones are CSS (bn-snow...), new ones from the catalog can be a picture
+function applyBanner(el, c) {
+  if (!c) return;
+  el.classList.add('has-bn');
+  const pic = (small.matches && c.imagePhone) || c.image;            // phones get their own crop when the cropper made one
+  if (pic) { el.style.background = `center/cover no-repeat url("${encodeURI(ASSET(pic))}"), #26314d`; }   // dark until the picture is there
+  else el.classList.add('bn-' + c.id.replace(/^banner_/, ''));
+}
+function nameEl(tag, u, look) {
+  const s = document.createElement(tag); s.className = 'nm'; s.textContent = u.n;
+  if (look.font) { if (look.font.font) s.style.fontFamily = `'${look.font.font}', cursive`; else s.classList.add('nf-' + look.font.id.replace(/^font_/, '')); }
+  if (look.fx) s.classList.add('fx-' + look.fx.id.replace(/^fx_/, ''));
+  return s;
+}
+const plat = u => u.p === 'youtube' ? 'YouTube' : 'Twitch';
+const pct = u => Math.round(u.count / TOTAL * 100);
+
+function rowEl(u, list, rk) {
+  const li = document.createElement('li'), look = lookOf(list);
+  li.className = 'row';
+  applyBanner(li, look.banner);
+  li.innerHTML = (rk != null ? `<span class="rk">${rk}</span><span class="av"></span>` : '') +
+    `<span class="who"><span class="nmslot"></span><span class="plat">${plat(u)}</span></span>` +
+    (rk != null ? `<span class="score"><span><b>${u.count}</b> / ${TOTAL}</span><span class="prog"><i style="width:${pct(u)}%"></i></span></span>
+      <span class="coal" title="Coal">${COAL_SVG}${u.coal}</span>` : '');
+  li.querySelector('.nmslot').replaceWith(nameEl('span', u, look));
+  if (rk != null) li.querySelector('.av').appendChild(plushEl(u, look.banner ? (small.matches ? 120 : 176) : 60, list));
+  return li;
+}
+function renderBoard() {
+  const list = (sortBy === 'items' ? byItems : byCoal).slice(0, TOP), ol = document.getElementById('lb');
+  ol.textContent = '';
+  for (const u of list) {
+    const li = rowEl(u, worn(u), sortBy === 'items' ? u.rank : u.coalRank);
+    if (current === u) li.classList.add('me');
+    li.tabIndex = 0;
+    const open = () => { q.value = u.n; search(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    li.addEventListener('click', open);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    ol.appendChild(li);
+  }
+  document.getElementById('lbnote').textContent = sortBy === 'items' ? `Top ${Math.min(TOP, byItems.length)} by items owned` : `Top ${Math.min(TOP, byCoal.length)} by coal`;
+}
+
+// a small picture of a cosmetic (tile or dress-up button)
+function cosSwatch(c, cls) {
+  const d = document.createElement('span'); d.className = cls;
+  if (c.kind === 'banner') { d.classList.add('bn'); applyBanner(d, c); d.classList.remove('has-bn'); }
+  else { const n = nameEl('span', { n: 'Aa' }, { font: c.kind === 'font' ? c : null, fx: c.kind === 'fx' ? c : null }); n.classList.remove('nm'); n.style.fontWeight = '800'; d.appendChild(n); }
+  return d;
+}
+
+function showPerson(u) {
+  current = u; dress = null;
+  const me = document.getElementById('me'), list = worn(u), look = lookOf(list);
+  const owned = CAT.filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
+  const cosOwned = COSM.concat(COMMUNITY).filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
+  const wearing = list.filter(c => c.kind === 'item').map(c => c.name);
+  me.innerHTML = `<article class="profile"><div class="pf-plush"></div>
+    <div class="pf-info"><div class="nmslot"></div>
+      <div class="meta"><span>${plat(u)}</span><span><b>#${u.rank}</b> of ${people.length}</span><span><b>${u.count}</b> / ${TOTAL} items</span><span class="coal" style="justify-content:flex-start">${COAL_SVG}<b>${u.coal}</b>&nbsp;coal</span></div>
+      <div class="prog"><i style="width:${pct(u)}%"></i></div>
+      ${AVATAR.filter(a => a.n === u.n && a.p === u.p).map(a => `<div class="wearing">👗 Unlocked ${esc(a.name)} for Hazu, ${day(a.at)}</div>`).join('')}
+      <div class="wearing">${u.plush ? 'Wearing: ' + (wearing.length ? esc(wearing.join(', ')) : 'nothing yet') : 'No plushie claimed yet: the items wait for one.'}</div>
+      <div class="pf-actions"><button class="btn ghost" id="dress-open">👗 Dress up</button></div></div></article>
+    <div id="dress-slot"></div>
+    <div class="items" id="items"></div>
+    <h3 id="cos-h" hidden>Page cosmetics</h3><div class="items" id="cos-items"></div>`;
+  const art = me.querySelector('.profile');
+  applyBanner(art, look.banner);
+  me.querySelector('.nmslot').replaceWith(nameEl('div', u, look));
+  me.querySelector('.pf-plush').appendChild(plushEl(u, 190, list));
+  const box = me.querySelector('#items');
+  for (const c of owned) {
+    const t = document.createElement('div'); t.className = 'tile ' + c.tier;
+    if (XM) t.appendChild(XM.icon(c.base, c.st));
+    t.insertAdjacentHTML('beforeend', `<span class="tn">${esc(c.name)}</span><span class="tier ${c.tier}">${c.tier}</span><span class="when">got it ${day(u.own[c.id])}</span>`);
+    box.appendChild(t);
+  }
+  for (let i = owned.length; i < TOTAL; i++) box.insertAdjacentHTML('beforeend', '<div class="tile unknown"><span class="q">?</span><span class="when">not found yet</span></div>');
+  const cb = me.querySelector('#cos-items');
+  me.querySelector('#cos-h').hidden = !cosOwned.length;
+  for (const c of cosOwned) {
+    const t = document.createElement('div'); t.className = 'tile cosm';
+    t.appendChild(cosSwatch(c, 'sw'));
+    t.insertAdjacentHTML('beforeend', c.community ? `<span class="tn">${esc(c.name)}</span><span class="when">community banner · unlocked it ${day(u.own[c.id])}</span>`
+      : `<span class="tn">${esc(c.name)}</span><span class="when">${KIND_WORD[c.kind]} · got it ${day(u.own[c.id])}</span>`);
+    cb.appendChild(t);
+  }
+  me.querySelector('#dress-open').addEventListener('click', () => openDress(u));
+  me.hidden = false;
+  renderBoard();
+}
+
+// ---------- dress-up: try a look, get the command ----------
+function openDress(u) {
+  if (dress && dress.u === u) { dress = null; document.getElementById('dress-slot').textContent = ''; return; }
+  dress = { u, pick: worn(u).map(c => c.id), note: '' };
+  renderDress();
+  document.getElementById('dress-slot').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function choose(id, spot) {
+  const u = dress.u, before = resolve(dress.pick, canWear(u)).kept;
+  let pick = before.filter(c => spotOf(c) !== spot).map(c => c.id);
+  dress.note = '';
+  if (id) {
+    const r = resolve(pick.concat(id), canWear(u));
+    pick = r.kept.map(c => c.id);
+    if (r.removed.length) dress.note = r.removed.map(x => `${x.off.name} came off: it can't be worn with ${x.by.name}.`).join(' ');
+  }
+  dress.pick = pick;
+  renderDress();
+}
+function renderDress() {
+  const slot = document.getElementById('dress-slot'), u = dress.u;
+  const can = canWear(u), list = resolve(dress.pick, can).kept;
+  const order = Object.keys(SPOTS), tidy = list.slice().sort((a, b) => order.indexOf(spotOf(a)) - order.indexOf(spotOf(b)));
+  const cmd = '!wear ' + (tidy.length ? tidy.map(c => c.id).join(' ') : 'none');
+  slot.innerHTML = `<section class="dress" aria-label="Dress up">
+      <div class="stagebox"><div class="dpl"></div><div class="drow"></div></div>
+      <div class="spots"></div>
+      <div class="cmdbox"><div class="dnote" aria-live="polite">${esc(dress.note)}</div>
+        <div class="cmd"><output id="cmd">${esc(cmd)}</output><button class="btn" id="copy">Copy</button></div>
+        <div class="cmdhelp">Paste it in ${u.p === 'youtube' ? 'YouTube' : 'Twitch'} chat during the stream. It sets your whole look at once, and <code>!wear none</code> takes everything off.
+          The bot only uses the items of whoever types it, so trying looks on someone else's plushie here changes nothing for them.${cmd.length > YT_MAX ? ' <b>Too long for YouTube chat (200 letters): take something off.</b>' : ''}</div></div>
+    </section>`;
+  slot.querySelector('.dpl').appendChild(plushEl(u, 240, list));
+  const prev = rowEl(u, list, null); slot.querySelector('.drow').appendChild(prev);
+  const spots = slot.querySelector('.spots');
+  const ownedAll = CAT.concat(COSM, COMMUNITY).filter(c => can[c.id]);
+  for (const sp of Object.keys(SPOTS)) {
+    const opts = ownedAll.filter(c => spotOf(c) === sp); if (!opts.length) continue;
+    const on = list.find(c => spotOf(c) === sp);
+    const g = document.createElement('div'); g.className = 'spot';
+    g.innerHTML = `<b>${SPOTS[sp]}</b><div class="opts"></div>`;
+    const os = g.querySelector('.opts');
+    const add = (c, label) => {
+      const b = document.createElement('button'); b.className = 'opt' + (c ? '' : ' none'); b.setAttribute('aria-pressed', c ? on === c : !on);
+      if (c && c.kind === 'item' && XM) b.appendChild(XM.icon(c.base, c.st));
+      else if (c) b.appendChild(cosSwatch(c, 'mini'));
+      b.append(label);
+      b.addEventListener('click', () => choose(c ? c.id : null, sp));
+      os.appendChild(b);
+    };
+    add(null, 'None');
+    opts.forEach(c => add(c, c.name));
+    spots.appendChild(g);
+  }
+  if (!u.plush) spots.insertAdjacentHTML('afterbegin', '<div class="cmdhelp">No plushie claimed yet. The look is saved and shows up once a plushie is claimed.</div>');
+  slot.querySelector('#copy').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(cmd); b.textContent = 'Copied!'; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents(slot.querySelector('#cmd')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+}
+
+// ---------- search ----------
+const q = document.getElementById('q');
+function search() {
+  const term = q.value.trim().replace(/^@/, '').toLowerCase(), m = document.getElementById('matches'), nobody = document.getElementById('nobody');
+  m.textContent = ''; nobody.hidden = true;
+  if (!term) { document.getElementById('me').hidden = true; current = null; dress = null; renderBoard(); return; }
+  const exact = people.find(u => u.n.toLowerCase() === term);
+  if (exact) { showPerson(exact); return; }
+  const found = people.filter(u => u.n.toLowerCase().includes(term)).slice(0, 12);
+  document.getElementById('me').hidden = true; current = null; dress = null; renderBoard();
+  if (!found.length) { nobody.hidden = false; return; }
+  if (found.length === 1) { showPerson(found[0]); return; }
+  for (const u of found) {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = u.n;
+    b.addEventListener('click', () => { q.value = u.n; search(); });
+    m.appendChild(b);
+  }
+}
+small.addEventListener('change', () => { renderBoard(); if (dress) renderDress(); });
+let st; q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(search, 150); });
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  sortBy = b.dataset.sort;
+  document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderBoard();
+}));
+
+// The collection: gacha.json, written by Streamer.bot (a preview or demo can set GACHA_DATA instead).
+// GACHA_LIVE_URL is the Firebase copy, updated seconds after a pull (one text value holding the same JSON).
+// Both are read and the newer one wins, so the page still works when either is down or behind.
+const timed = (url, ms) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  return fetch(url, { cache: 'no-store', signal: c.signal }).finally(() => clearTimeout(t)); };
+function fetchGitHub() {
+  return timed(window.GACHA_DATA_URL || 'gacha.json', 10000).then(r => r.status === 404 ? { users: [], empty: true } : r.ok ? r.json() : null).catch(() => null);
+}
+function fetchLive() {
+  if (!window.GACHA_LIVE_URL) return Promise.resolve(null);
+  return timed(window.GACHA_LIVE_URL, 6000).then(r => r.ok ? r.json() : null)
+    .then(s => { const d = typeof s === 'string' ? JSON.parse(s) : null; return d && Array.isArray(d.users) ? d : null; }).catch(() => null);
+}
+let shown = null;
+async function fetchData() {
+  const [a, b] = await Promise.all([fetchLive(), fetchGitHub()]);
+  const t = d => d && !d.empty ? (Date.parse(d.updated) || 0) : -1;
+  return !a ? b : !b ? a : t(a) >= t(b) ? a : b;
+}
+function show(d) {
+  const term = q.value, dressed = dress && current ? current.n : null;
+  shown = d.updated || '';
+  load(d);
+  if (term.trim()) { search(); if (dressed && current && current.n === dressed) openDress(current); }
+}
+if (window.GACHA_DATA) load(window.GACHA_DATA);
+else {
+  fetchData().then(d => { if (d) show(d); else document.getElementById('updated').textContent = "Couldn't load the collection."; });
+  // Coming back to the page (another tab or window, say after pulling on stream), and once a minute while it's
+  // on screen, it loads the newest data, keeping the search and Dress up open
+  let busy = false;
+  const refresh = () => {
+    if (document.visibilityState !== 'visible' || shown === null || busy) return;
+    busy = true;
+    fetchData().then(d => {
+      if (d && (d.updated || '') !== shown) show(d);
+      else if (document.querySelector('.gcard.pending')) renderGallery();      // try the missing pictures again
+    }).finally(() => { busy = false; });
+  };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+  setInterval(refresh, 60000);
+}
+// ?who=Name opens someone straight away (handy for links and screenshots)
+const who = new URLSearchParams(location.search).get('who');
+if (who) { q.value = who; search(); if (new URLSearchParams(location.search).has('dress') && current) openDress(current); }
+</script>
+</body>
+</html>

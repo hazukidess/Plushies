@@ -2,10 +2,19 @@
    Loaded by "Plushie Settings.html" (the test page), NOT by any OBS page, so nobody can see it on stream yet.
    Everything is drawn in code (SVG) on top of each plushie, so it moves, hops and squishes with it.
    Where things go comes from xmas_fit.js (measured from every picture by dev/tools/xmas_fit.py)
-   plus your own fixes per plushie (saved into Physics/xmas_adjust.js by the 🎄 tab). */
+   plus your own fixes per plushie (saved into Physics/xmas_adjust.js by the 🎄 tab).
+
+   LIGHTER DRAWING (2026-12-07): the moving parts (RGB glow, the gold shine, the fairy lights' twinkle, the stars on
+   the 2027 glasses) are drawn on small canvases, about 30 times a second, and the rest of the outfit is a still picture
+   that the browser never has to redraw. Before, any moving part made the browser redraw the plushie's whole outfit
+   (filters, masks, blending) every frame, which cost OBS about 2 CPU cores with 31 dressed plushies.
+   The old way is still here: edit mode (still pictures) uses it, and so does any page opened with ?xmold=1.
+   The file as it was before this change: backup/outfits-before-cheaper-2026-12-07/plushie_xmas.js
+   (copy it back over this one to undo everything). Test page: dev/tools/outfit_bench.html */
 (function () {
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
+const LITE_ON = !(/[?&]xmold=1\b/.test(location.search) || window.PLUSHIE_XMAS_OLD === true) && typeof DOMMatrix === 'function';
 const U = 1000;                                   // 1 picture height = 1000 units
 const FIT = window.PLUSHIE_XMAS_FIT || {};
 
@@ -175,7 +184,8 @@ DRAW.glasses = (c, grp) => {
         fill: `url(#${p}gg)`, stroke: '#6b4304', 'stroke-width': 0.025, 'paint-order': 'stroke', 'letter-spacing': '-0.01' });
     t.textContent = '2027';
     for (const [x, y, k] of [[-0.42, -0.36, 0.06], [0.44, -0.4, 0.05], [0.02, -0.52, 0.045]]) {
-        const st = add(grp, 'g', { transform: `translate(${x} ${y}) scale(${k})`, class: 'xm-tw', style: `animation-delay:${(x * 3).toFixed(2)}s` });
+        if (c.lite) { c.stars.push({ m: c.M.translate(x, y).scale(k), off: -x * 3 }); continue; }   // twinkles on a canvas
+        const st = add(grp, 'g',{ transform: `translate(${x} ${y}) scale(${k})`, class: 'xm-tw', style: `animation-delay:${(x * 3).toFixed(2)}s` });
         add(st, 'path', { d: 'M0 -1 L0.25 -0.25 L1 0 L0.25 0.25 L0 1 L-0.25 0.25 L-1 0 L-0.25 -0.25 Z', fill: '#fff6b0', stroke: '#c99a1c', 'stroke-width': 0.15 });
     }
 };
@@ -301,9 +311,15 @@ DRAW.lights = (c, grp) => {
             const t = (i + 0.5) / count, u = 1 - t;
             const x = u * u * a[0] + 2 * u * t * q[0] + t * t * b[0], y = u * u * a[1] + 2 * u * t * q[1] + t * t * b[1];
             const col = n % BULBS.length;
-            const bulb = add(grp, 'g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((i % 2 ? 1 : -1) * 18)})` });
-            const tw = add(bulb, 'g', { class: 'xm-tw', style: `animation-delay:${(-n * 0.37).toFixed(2)}s` });
-            add(tw, 'circle', { cy: r * 0.9, r: r * 2.6, fill: `url(#${c.p}gl${col})` });
+            const rot = (i % 2 ? 1 : -1) * 18;
+            const bulb = add(grp, 'g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})` });
+            if (c.lite) {                                    // the glow twinkles on a canvas (between the wrap and the bulbs)
+                const m = c.M.translate(+x.toFixed(1), +y.toFixed(1)).rotate(rot), q = m.transformPoint(new DOMPoint(0, r * 0.9));
+                c.halos.push({ x: q.x, y: q.y, R: r * 2.6 * Math.hypot(m.a, m.b), col, off: n * 0.37 });
+            } else {
+                const tw = add(bulb, 'g', { class: 'xm-tw', style: `animation-delay:${(-n * 0.37).toFixed(2)}s` });
+                add(tw, 'circle', { cy: r * 0.9, r: r * 2.6, fill: `url(#${c.p}gl${col})` });
+            }
             add(bulb, 'rect', { x: -r * 0.35, y: -r * 0.2, width: r * 0.7, height: r * 0.5, rx: r * 0.12, fill: '#2b4a2d' });
             add(bulb, 'ellipse', { cx: 0, cy: r * 0.95, rx: r * 0.62, ry: r, fill: BULBS[col] });
             add(bulb, 'ellipse', { cx: -r * 0.2, cy: r * 0.7, rx: r * 0.16, ry: r * 0.3, fill: '#fff', 'fill-opacity': 0.7 });
@@ -444,19 +460,38 @@ function render(host, opt) {
     svg.setAttribute('preserveAspectRatio', 'none');
     const defs = add(svg, 'defs');
     baseDefs(defs, p);
-    const c = { svg, defs, p, g, fn, o, src: opt.src };
+    // lite: the moving parts go on canvases (see LIGHTER DRAWING at the top); edit mode (still) keeps the old way
+    const lite = LITE_ON && !opt.still;
+    const c = { svg, defs, p, g, fn, o, src: opt.src, lite, tint: '', halos: [], stars: [], M: null };
+    let under = null;                                        // the gift wrap, when the light glow has to go over it
     for (const slot of ORDER) {
         const id = o[slot];
         if (!id || !ITEMS[id]) continue;
         const a = itemAdj(fn, id);
-        const wrap = add(svg, 'g', { class: 'xm-item' + (opt.part === id ? ' xm-sel' : '') });
+        if (lite && (id === 'rgb' || id === 'gold')) { c.tint = id; continue; }
+        let into = svg;
+        if (lite && id === 'gift' && o.lights === 'lights') {
+            under = document.createElementNS(NS, 'svg');
+            under.setAttribute('class', 'xm-l');
+            under.setAttribute('viewBox', `0 0 ${g.A.toFixed(1)} ${U}`);
+            under.setAttribute('preserveAspectRatio', 'none');
+            into = under;
+        }
+        const wrap = add(into, 'g', { class: 'xm-item' + (opt.part === id ? ' xm-sel' : '') });
         wrap.dataset.item = id;
         c.layer = wrap;
-        if (id === 'gift') { drawGift(c, a, styleOf(o, id)); continue; }
+        if (id === 'gift') {
+            const d0 = c.defs;
+            if (into !== svg) c.defs = add(into, 'defs');
+            drawGift(c, a, styleOf(o, id));
+            c.defs = d0;
+            continue;
+        }
         if (id === 'rgb' || id === 'gold') { drawTint(c, id); continue; }
         const pl = PLACE[id](g);
         const grp = add(wrap, 'g', { transform: placed(pl, a, id) });
         grp.dataset.pl = [pl.x, pl.y, pl.k].join(',');
+        c.M = lite ? new DOMMatrix().translate(pl.x + (a.dx || 0), pl.y + (a.dy || 0)).rotate(a.r || 0).scale(pl.k * (a.s || defScale(id))) : null;
         DRAW[id](c, grp, a, styleOf(o, id));
     }
     if (opt.lines) {
@@ -467,8 +502,190 @@ function render(host, opt) {
     }
     c.fx = add(svg, 'g', { class: 'xm-fx' });
     svg._c = c;
-    host.appendChild(svg);
+    if (lite && (c.tint || c.halos.length || c.stars.length)) liveLayers(host, svg, c, under);
+    else host.appendChild(svg);
     return svg;
+}
+
+// ------------------------------------------------------------------ the moving parts, on canvases (lite drawing)
+// Back to front inside the plushie's box: picture, [tint canvas], [gift wrap svg], [glow canvas], outfit svg, [star canvas].
+// The outfit svg is what render() returns (as before); removing it removes its canvases too.
+const LIVE = new Set();
+let liveRaf = 0, liveLast = 0;
+function liveLayers(host, svg, c, under) {
+    const canvas = margin => { const cv = document.createElement('canvas'); cv.className = 'xm-l' + (margin ? ' xm-lm' : ''); return cv; };
+    const e = { svg, c, kind: c.tint, tint: null, glow: null, top: null, parts: [], base: null, sized: false, chk: 0, gone: 0, dirty: true, idle: false };
+    if (c.tint) { e.tint = canvas(false); host.appendChild(e.tint); e.parts.push(e.tint); }
+    if (under) { host.appendChild(under); e.parts.push(under); }
+    if (c.halos.length) { e.glow = canvas(true); host.appendChild(e.glow); e.parts.push(e.glow); }
+    host.appendChild(svg);
+    if (c.stars.length) { e.top = canvas(true); host.appendChild(e.top); e.parts.push(e.top); }
+    if (e.tint) bakeTint(e);
+    svg.remove = function () { e.parts.forEach(x => x.remove()); LIVE.delete(e); return Element.prototype.remove.call(this); };
+    LIVE.add(e);
+    if (!liveRaf) liveRaf = requestAnimationFrame(liveFrame);
+}
+function liveFrame(now) {
+    liveRaf = 0;
+    if (now - liveLast >= 28) {                              // about 30 times a second, whatever the page's frame rate (OBS: the stream's 60; a 144 Hz monitor: 144)
+        liveLast = now;
+        const t = now / 1000;
+        for (const e of LIVE) {
+            if (!e.svg.isConnected) {                        // plushie gone: forget it after 10 s (it may only be moving in the page)
+                if (!e.gone) e.gone = now;
+                else if (now - e.gone > 10000) { e.parts.forEach(x => x.remove()); LIVE.delete(e); }
+                continue;
+            }
+            e.gone = 0;
+            try { liveDraw(e, t); } catch (err) { }
+        }
+    }
+    if (LIVE.size) liveRaf = requestAnimationFrame(liveFrame);
+}
+function liveDraw(e, t) {
+    if (!e.sized || ++e.chk >= 30) {                         // canvas size follows the plushie's size (checked about once a second)
+        e.chk = 0;
+        const d = Math.min(2, window.devicePixelRatio || 1);
+        let ok = true;
+        for (const cv of [e.tint, e.glow, e.top]) {
+            if (!cv) continue;
+            const w = Math.min(1600, Math.round(cv.clientWidth * d)), h = Math.min(1600, Math.round(cv.clientHeight * d));
+            if (!w || !h) { ok = false; continue; }
+            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; e.dirty = true; }
+        }
+        e.sized = ok;
+        if (!ok) return;
+    }
+    if (e.tint && e.base) tintFrame(e, t);
+    if (e.glow) twinkleFrame(e.glow, e, t, false);
+    if (e.top) twinkleFrame(e.top, e, t, true);
+}
+// opacity of the old "xm-tw" CSS twinkle: 1 → 0.15 → 1 every 1.7 s, ease-in-out
+function twOp(t) {
+    let p = (t / 1.7) % 1; if (p < 0) p += 1;
+    const u = p < 0.5 ? p * 2 : (p - 0.5) * 2, k = u * u * (3 - 2 * u);
+    return p < 0.5 ? 1 - 0.85 * k : 0.15 + 0.85 * k;
+}
+// RGB glow: the plushie in grey, the rainbow on top in "color" blending (+ a little "screen"), cut to the plushie's shape.
+// Golden plush: the plushie in gold, a shine sweeping across for 1.44 s of every 3.2 s (nothing is redrawn in between).
+const RGB_COLS = ['#ff2a2a', '#ff9a00', '#ffe600', '#2bff4a', '#00e5ff', '#2a5bff', '#c32aff', '#ff2a2a'];
+let STRIP = null;
+function rainbowStrip() {                                    // two rainbows side by side, 1 pixel tall (stretched when drawn)
+    if (STRIP) return STRIP;
+    const s = document.createElement('canvas'); s.width = 512; s.height = 1;
+    const x = s.getContext('2d');
+    for (const o of [0, 256]) {
+        const gr = x.createLinearGradient(o, 0, o + 256, 0);
+        RGB_COLS.forEach((col, i, a) => gr.addColorStop(i / (a.length - 1), col));
+        x.fillStyle = gr; x.fillRect(o, 0, 256, 1);
+    }
+    return (STRIP = s);
+}
+function tintFrame(e, t) {
+    const cv = e.tint, x = cv.getContext('2d'), w = cv.width, h = cv.height;
+    let shine = -1;
+    if (e.kind === 'gold') {
+        const ph = (t % 3.2) / 3.2;
+        if (ph < 0.45) shine = ph / 0.45;
+        else if (e.idle && !e.dirty) return;                 // shine is off the plushie: the picture doesn't change
+        e.idle = shine < 0;
+    }
+    e.dirty = false;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    x.clearRect(0, 0, w, h);
+    x.drawImage(e.base, 0, 0, w, h);
+    if (e.kind === 'rgb') {
+        const off = ((t / 2.4) % 1) * w;                     // the rainbow runs left to right, one plushie width every 2.4 s
+        x.globalCompositeOperation = 'color'; x.drawImage(rainbowStrip(), off - w, 0, 2 * w, h);
+        x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.28; x.drawImage(rainbowStrip(), off - w, 0, 2 * w, h);
+    } else if (shine >= 0) {
+        const tx = (-1.4 + 2.8 * shine) * w, gr = x.createLinearGradient(tx, 0, tx + w, 0.6 * h);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)');
+        gr.addColorStop(0.5, 'rgba(255,251,224,0.85)');
+        gr.addColorStop(0.58, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        x.globalCompositeOperation = 'screen'; x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    }
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1;
+    x.drawImage(e.base, 0, 0, w, h);
+    x.globalCompositeOperation = 'source-over';
+}
+// The grey (RGB) or gold picture, made once per plushie: same maths as the old SVG filters.
+function bakeTint(e) {
+    const im = new Image();
+    im.onload = () => {
+        const H = Math.min(512, im.naturalHeight), W = Math.max(1, Math.round(H * im.naturalWidth / im.naturalHeight));
+        const b = document.createElement('canvas'); b.width = W; b.height = H;
+        const x = b.getContext('2d', { willReadFrequently: true });
+        x.drawImage(im, 0, 0, W, H);
+        try {
+            const id = x.getImageData(0, 0, W, H), px = id.data, lut = tintLut(e.kind);
+            for (let i = 0; i < px.length; i += 4) {
+                const l = Math.round(0.213 * px[i] + 0.715 * px[i + 1] + 0.072 * px[i + 2]);
+                px[i] = lut[0][l]; px[i + 1] = lut[1][l]; px[i + 2] = lut[2][l];
+            }
+            x.putImageData(id, 0, 0);
+        } catch (err) {                                     // picture from another place (file:// in a normal browser): close enough
+            x.clearRect(0, 0, W, H);
+            x.filter = e.kind === 'gold' ? 'grayscale(1) sepia(1) saturate(2.2) brightness(1.05)' : 'grayscale(1) contrast(0.63) brightness(1.35)';
+            x.drawImage(im, 0, 0, W, H);
+            x.filter = 'none';
+        }
+        const done = bm => { e.base = bm; e.dirty = true; };
+        if (window.createImageBitmap) createImageBitmap(b).then(done, () => done(b)); else done(b);
+    };
+    im.src = e.c.src;
+}
+function tintLut(kind) {
+    const T = kind === 'gold'
+        ? [[0.28, 0.62, 0.93, 1, 1], [0.16, 0.40, 0.72, 0.90, 0.98], [0.02, 0.06, 0.16, 0.42, 0.78]]
+        : null;
+    return [0, 1, 2].map(ch => {
+        const out = new Uint8ClampedArray(256);
+        for (let l = 0; l < 256; l++) {
+            const v = l / 255;
+            let r;
+            if (!T) r = 0.85 * v + 0.25;                     // RGB glow: grey picture, a bit brighter
+            else { const tv = T[ch], n = tv.length - 1, k = Math.min(n - 1, Math.floor(v * n)); r = tv[k] + (v * n - k) * (tv[k + 1] - tv[k]); }
+            out[l] = Math.round(Math.max(0, Math.min(1, r)) * 255);
+        }
+        return out;
+    });
+}
+// Fairy light glow (under the bulbs) and the 2027 glasses' stars (over everything), on canvases 12% bigger than the
+// plushie on every side so glow near the edge isn't cut.
+const HALO = {};
+function haloSprite(col) {
+    if (HALO[col]) return HALO[col];
+    const s = document.createElement('canvas'); s.width = s.height = 64;
+    const x = s.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32), c = BULBS[col];
+    const rgb = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)).join(',');
+    gr.addColorStop(0, `rgba(${rgb},0.85)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    return (HALO[col] = s);
+}
+const STAR4 = typeof Path2D === 'function' ? new Path2D('M0 -1 L0.25 -0.25 L1 0 L0.25 0.25 L0 1 L-0.25 0.25 L-1 0 L-0.25 -0.25 Z') : null;
+function twinkleFrame(cv, e, t, stars) {
+    const x = cv.getContext('2d'), w = cv.width, h = cv.height;
+    const bw = w / 1.24, bh = h / 1.24, ox = 0.12 * bw, oy = 0.12 * bh, sx = bw / e.c.g.A, sy = bh / U;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+    x.clearRect(0, 0, w, h);
+    if (!stars) {
+        for (const q of e.c.halos) {
+            const R = q.R * sy;
+            x.globalAlpha = twOp(t + q.off);
+            x.drawImage(haloSprite(q.col), ox + q.x * sx - R, oy + q.y * sy - R, 2 * R, 2 * R);
+        }
+    } else if (STAR4) {
+        x.fillStyle = '#fff6b0'; x.strokeStyle = '#c99a1c'; x.lineWidth = 0.15;
+        for (const s of e.c.stars) {
+            const m = s.m;
+            x.globalAlpha = twOp(t + s.off);
+            x.setTransform(sx * m.a, sy * m.b, sx * m.c, sy * m.d, ox + sx * m.e, oy + sy * m.f);
+            x.fill(STAR4); x.stroke(STAR4);
+        }
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
 }
 function placed(pl, a, id) {
     return `translate(${(pl.x + (a.dx || 0)).toFixed(1)} ${(pl.y + (a.dy || 0)).toFixed(1)}) rotate(${a.r || 0}) scale(${(pl.k * (a.s || defScale(id))).toFixed(3)})`;
@@ -801,6 +1018,8 @@ function toggleItem(fn, id) {
 const css = document.createElement('style');
 css.textContent = `
 .plush > svg.xm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.xm-l { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+canvas.xm-l.xm-lm { left: -12%; top: -12%; width: 124%; height: 124%; }
 .xm .xm-tw { animation: xm-tw 1.7s ease-in-out infinite; }
 .xm.xm-still .xm-tw { animation: none; }
 @keyframes xm-tw { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }

@@ -208,7 +208,7 @@ dialog.zoom p{margin:8px 0 0;color:#fff;font-weight:800;text-align:center}
     <h1>The Plushie <span>Christmas</span> Collection</h1>
     <p class="lede">Pull for Christmas things for your plushie, collect them all, and see who's been naughty. Search your name to see what you've got.</p>
     <div class="how">
-      <div><b>Pull</b><p>During gacha time 🎁 Twitch: the channel points reward. YouTube: <code>!redeem Christmas pull</code>. Every pull gives 3 random things.</p></div>
+      <div><b>Pull</b><p>During gacha time 🎁 Twitch: the channel points reward. YouTube: <code>!redeem gacha</code>. Every pull gives 3 random things.</p></div>
       <div><b>Dress up</b><p>Find your name, press "Dress up", pick your look and paste the command it gives you in chat, like <code>!wear hat scarf_blue</code>.</p></div>
       <div><b>Coal?</b><p>Santa thinks you've been naughty. Coal doesn't count for the ranking, but we keep score anyway.</p></div>
     </div>
@@ -556,13 +556,13 @@ function renderDress() {
   const slot = document.getElementById('dress-slot'), u = dress.u;
   const can = canWear(u), list = resolve(dress.pick, can).kept;
   const order = Object.keys(SPOTS), tidy = list.slice().sort((a, b) => order.indexOf(spotOf(a)) - order.indexOf(spotOf(b)));
-  const cmd = '!wear ' + (tidy.length ? tidy.map(c => c.id).join(' ') : 'none');
+  const cmd = tidy.length ? '!wear ' + tidy.map(c => c.id).join(' ') : '!undress';
   slot.innerHTML = `<section class="dress" aria-label="Dress up">
       <div class="stagebox"><div class="dpl"></div><div class="drow"></div></div>
       <div class="spots"></div>
       <div class="cmdbox"><div class="dnote" aria-live="polite">${esc(dress.note)}</div>
         <div class="cmd"><output id="cmd">${esc(cmd)}</output><button class="btn" id="copy">Copy</button></div>
-        <div class="cmdhelp">Paste it in ${u.p === 'youtube' ? 'YouTube' : 'Twitch'} chat during the stream. It sets your whole look at once, and <code>!wear none</code> takes everything off.
+        <div class="cmdhelp">Paste it in ${u.p === 'youtube' ? 'YouTube' : 'Twitch'} chat during the stream. It sets your whole look at once, and <code>!undress</code> takes everything off.
           The bot only uses the items of whoever types it, so trying looks on someone else's plushie here changes nothing for them.${cmd.length > YT_MAX ? ' <b>Too long for YouTube chat (200 letters): take something off.</b>' : ''}</div></div>
     </section>`;
   slot.querySelector('.dpl').appendChild(plushEl(u, 240, list));

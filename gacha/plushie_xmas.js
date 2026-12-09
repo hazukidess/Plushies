@@ -34,7 +34,12 @@ const ITEMS = {
     catears:   { slot: 'ears',    name: '🐱 Cat ears', styles: ['Black', 'White', 'Ginger', 'Pink'] },
     umaears:   { slot: 'ears',    name: '🐴 Uma ears', styles: ['Brown', 'Black', 'White', 'Grey'] },
     rgb:       { slot: 'tint',    name: '🌈 RGB glow' },
-    gold:      { slot: 'tint',    name: '🏆 Golden plush' }
+    gold:      { slot: 'tint',    name: '🏆 Golden plush' },
+    // (2026-12-09) The 1st, 2nd and 3rd person to collect all 31 items. Not in the gacha and not in Streamer.bot: the
+    // website and the OBS overlays work out who they are from the collection (medals() below) and use the tint slot.
+    platinum:  { slot: 'tint',    name: '💠 Platinum plush' },
+    silver:    { slot: 'tint',    name: '🥈 Silver plush' },
+    bronze:    { slot: 'tint',    name: '🥉 Bronze plush' }
 };
 const ORDER = ['tint', 'wrap', 'lights', 'neck', 'ears', 'head', 'face', 'clip'];   // glasses go over hats/antlers so "2027" stays readable   // drawing order, back to front
 const FX_ONLY = { sparkle: 1, breath: 1 };
@@ -360,19 +365,34 @@ function paperPattern(defs, id, st) {
 }
 // Whole-plushie effects. RGB: a rainbow that runs left to right like an RGB keyboard, over the whole plushie
 // (hair included; the gift wrap's "don't wrap here" strokes don't affect it). Gold: the whole plushie turns gold, with a shine.
+// Platinum / Silver / Bronze (2026-12-09): the same as gold with their own colours (from Blue Archive's Total Assault
+// trophies); Platinum also has a rainbow shine, a soft cyan glow and little sparkles. Preview: dev/gacha_preview/medal_plush_preview.html
+// lut: brightness of the grey picture (dark .. bright, 5 steps) -> red, green, blue.
+// shine: [offset, r, g, b, alpha] stops of the band that sweeps across for 45% of every "period" seconds.
+const CLEAR = a => [a, 255, 255, 255, 0];
+const METAL = {
+    gold:     { lut: [[0.28, 0.62, 0.93, 1, 1], [0.16, 0.40, 0.72, 0.90, 0.98], [0.02, 0.06, 0.16, 0.42, 0.78]], period: 3.2,
+                shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 251, 224, 0.85], CLEAR(0.58), CLEAR(1)] },
+    platinum: { lut: [[0.16, 0.45, 0.74, 0.88, 0.97], [0.27, 0.61, 0.87, 0.96, 1], [0.40, 0.74, 0.94, 0.99, 1]], period: 2.8,
+                shine: [CLEAR(0), CLEAR(0.36), [0.43, 255, 190, 235, 0.5], [0.5, 205, 250, 255, 0.95], [0.57, 200, 195, 255, 0.5], CLEAR(0.64), CLEAR(1)],
+                glow: 'rgba(110,225,255,0.8)', glints: 6 },
+    silver:   { lut: [[0.05, 0.22, 0.43, 0.63, 0.88], [0.055, 0.23, 0.445, 0.65, 0.90], [0.065, 0.245, 0.47, 0.67, 0.91]], period: 3.2,
+                shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 255, 255, 0.9], CLEAR(0.58), CLEAR(1)] },
+    bronze:   { lut: [[0.21, 0.415, 0.68, 0.89, 0.985], [0.11, 0.277, 0.495, 0.69, 0.93], [0.05, 0.185, 0.36, 0.525, 0.76]], period: 3.2,
+                shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 232, 195, 0.85], CLEAR(0.58), CLEAR(1)] }
+};
+const isTint = id => !!ITEMS[id] && ITEMS[id].slot === 'tint';
 function drawTint(c, kind) {
-    const g = c.g, p = c.p, W = g.A;
+    const g = c.g, p = c.p, W = g.A, M = METAL[kind];
     const mk = add(c.defs, 'mask', { id: p + 'tm', maskUnits: 'userSpaceOnUse', x: -50, y: -50, width: W + 100, height: U + 100, style: 'mask-type:alpha' });
     add(mk, 'image', { href: c.src, x: 0, y: 0, width: W, height: U, preserveAspectRatio: 'none' });
-    const outer = add(c.layer, 'g', { mask: `url(#${p}tm)` });
+    const outer = add(M && M.glow ? add(c.layer, 'g', { style: `filter:drop-shadow(0 0 14px ${M.glow})` }) : c.layer, 'g', { mask: `url(#${p}tm)` });
     const host = outer;
     const f = add(c.defs, 'filter', { id: p + 'tf', 'color-interpolation-filters': 'sRGB' });
     add(f, 'feColorMatrix', { type: 'saturate', values: 0 });
     const ct = add(f, 'feComponentTransfer', {});
-    if (kind === 'gold') {                                  // grey picture → dark bronze ... bright gold
-        add(ct, 'feFuncR', { type: 'table', tableValues: '0.28 0.62 0.93 1 1' });
-        add(ct, 'feFuncG', { type: 'table', tableValues: '0.16 0.40 0.72 0.90 0.98' });
-        add(ct, 'feFuncB', { type: 'table', tableValues: '0.02 0.06 0.16 0.42 0.78' });
+    if (M) {                                                // grey picture → the metal's colours (gold: dark bronze ... bright gold)
+        ['R', 'G', 'B'].forEach((ch, i) => add(ct, 'feFunc' + ch, { type: 'table', tableValues: M.lut[i].join(' ') }));
     } else {                                                // grey picture, brighter, so the colours glow
         for (const ch of ['R', 'G', 'B']) add(ct, 'feFunc' + ch, { type: 'linear', slope: 0.85, intercept: 0.25 });
     }
@@ -385,8 +405,8 @@ function drawTint(c, kind) {
         add(host, 'rect', { x: -10, y: -10, width: W + 20, height: U + 20, fill: `url(#${p}rgb)`, opacity: 0.28, style: 'mix-blend-mode:screen' });
     } else {
         const sh = add(c.defs, 'linearGradient', { id: p + 'shine', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: W, y2: U * 0.6 });
-        [[0, '#fff', 0], [0.42, '#fff', 0], [0.5, '#fffbe0', 0.85], [0.58, '#fff', 0], [1, '#fff', 0]].forEach(([o, col, op]) => add(sh, 'stop', { offset: o, 'stop-color': col, 'stop-opacity': op }));
-        add(sh, 'animateTransform', { attributeName: 'gradientTransform', type: 'translate', values: `${-W * 1.4} 0; ${W * 1.4} 0; ${W * 1.4} 0`, keyTimes: '0; 0.45; 1', dur: '3.2s', repeatCount: 'indefinite' });
+        M.shine.forEach(([o, r, gg, b, op]) => add(sh, 'stop', { offset: o, 'stop-color': `rgb(${r},${gg},${b})`, 'stop-opacity': op }));
+        add(sh, 'animateTransform', { attributeName: 'gradientTransform', type: 'translate', values: `${-W * 1.4} 0; ${W * 1.4} 0; ${W * 1.4} 0`, keyTimes: '0; 0.45; 1', dur: M.period + 's', repeatCount: 'indefinite' });
         add(host, 'rect', { x: -10, y: -10, width: W + 20, height: U + 20, fill: `url(#${p}shine)`, style: 'mix-blend-mode:screen' });
     }
     return outer;
@@ -468,7 +488,7 @@ function render(host, opt) {
         const id = o[slot];
         if (!id || !ITEMS[id]) continue;
         const a = itemAdj(fn, id);
-        if (lite && (id === 'rgb' || id === 'gold')) { c.tint = id; continue; }
+        if (lite && isTint(id)) { c.tint = id; continue; }
         let into = svg;
         if (lite && id === 'gift' && o.lights === 'lights') {
             under = document.createElementNS(NS, 'svg');
@@ -487,7 +507,7 @@ function render(host, opt) {
             c.defs = d0;
             continue;
         }
-        if (id === 'rgb' || id === 'gold') { drawTint(c, id); continue; }
+        if (isTint(id)) { drawTint(c, id); continue; }
         const pl = PLACE[id](g);
         const grp = add(wrap, 'g', { transform: placed(pl, a, id) });
         grp.dataset.pl = [pl.x, pl.y, pl.k].join(',');
@@ -553,6 +573,11 @@ function liveDraw(e, t) {
             if (!w || !h) { ok = false; continue; }
             if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; e.dirty = true; }
         }
+        const M = METAL[e.kind];                             // Platinum: a soft glow around the plushie, sized to it
+        if (e.tint && M && M.glow) {
+            const f = `drop-shadow(0 0 ${Math.max(3, Math.round(e.tint.clientHeight / 45))}px ${M.glow})`;
+            if (e.tint.style.filter !== f) e.tint.style.filter = f;
+        }
         e.sized = ok;
         if (!ok) return;
     }
@@ -581,14 +606,20 @@ function rainbowStrip() {                                    // two rainbows sid
     }
     return (STRIP = s);
 }
+// Platinum's sparkles: each flashes now and then (strength 0..1)
+const glintK = (g, t) => Math.pow(Math.max(0, Math.sin((t * 0.9 + g.off) * Math.PI)), 14);
+const GLINT = 'M0 -1 L0.22 -0.22 L1 0 L0.22 0.22 L0 1 L-0.22 0.22 L-1 0 L-0.22 -0.22 Z';
+let GLINT_PATH = null;
 function tintFrame(e, t) {
-    const cv = e.tint, x = cv.getContext('2d'), w = cv.width, h = cv.height;
+    const cv = e.tint, x = cv.getContext('2d'), w = cv.width, h = cv.height, M = METAL[e.kind];
     let shine = -1;
-    if (e.kind === 'gold') {
-        const ph = (t % 3.2) / 3.2;
+    if (M) {                                                 // gold and the medal plushies
+        const ph = (t % M.period) / M.period;
         if (ph < 0.45) shine = ph / 0.45;
-        else if (e.idle && !e.dirty) return;                 // shine is off the plushie: the picture doesn't change
-        e.idle = shine < 0;
+        const flash = !!e.glints && e.glints.some(g => glintK(g, t) >= 0.02);
+        const busy = shine >= 0 || flash;
+        if (!busy && e.idle && !e.dirty) return;             // shine is off the plushie: the picture doesn't change
+        e.idle = !busy;
     }
     e.dirty = false;
     x.setTransform(1, 0, 0, 1, 0, 0);
@@ -601,16 +632,44 @@ function tintFrame(e, t) {
         x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.28; x.drawImage(rainbowStrip(), off - w, 0, 2 * w, h);
     } else if (shine >= 0) {
         const tx = (-1.4 + 2.8 * shine) * w, gr = x.createLinearGradient(tx, 0, tx + w, 0.6 * h);
-        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)');
-        gr.addColorStop(0.5, 'rgba(255,251,224,0.85)');
-        gr.addColorStop(0.58, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        for (const [o, r, g, b, a] of M.shine) gr.addColorStop(o, `rgba(${r},${g},${b},${a})`);
         x.globalCompositeOperation = 'screen'; x.fillStyle = gr; x.fillRect(0, 0, w, h);
     }
     x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1;
     x.drawImage(e.base, 0, 0, w, h);
     x.globalCompositeOperation = 'source-over';
+    if (e.glints) {                                          // Platinum: little white sparkles with a pale blue glow
+        if (!GLINT_PATH && window.Path2D) GLINT_PATH = new Path2D(GLINT);
+        for (const g of e.glints) {
+            const k = glintK(g, t);
+            if (k < 0.02 || !GLINT_PATH) continue;
+            const r = w * 0.05 * (0.6 + 0.4 * k);
+            x.setTransform(r, 0, 0, r, g.x * w, g.y * h);
+            x.globalAlpha = k; x.shadowColor = 'rgba(160,235,255,0.95)'; x.shadowBlur = 8;
+            x.fillStyle = '#ffffff'; x.fill(GLINT_PATH);
+        }
+        x.shadowBlur = 0; x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
+    }
 }
-// The grey (RGB) or gold picture, made once per plushie: same maths as the old SVG filters.
+// The metal colours as an SVG filter, for when the page can't read the picture's pixels (file:// in a normal browser)
+function metalFilter(kind) {
+    const id = 'xm-metal-' + kind;
+    if (document.getElementById(id)) return id;
+    let host = document.getElementById('xm-metal-filters');
+    if (!host) {
+        host = document.createElementNS(NS, 'svg');
+        host.id = 'xm-metal-filters'; host.setAttribute('width', '0'); host.setAttribute('height', '0');
+        host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        (document.body || document.documentElement).appendChild(host);
+    }
+    const f = add(host, 'filter', { id, 'color-interpolation-filters': 'sRGB', x: 0, y: 0, width: '100%', height: '100%' });
+    const gr = '0.213 0.715 0.072 0 0 ';
+    add(f, 'feColorMatrix', { type: 'matrix', values: gr + gr + gr + '0 0 0 1 0' });
+    const ct = add(f, 'feComponentTransfer', {});
+    ['R', 'G', 'B'].forEach((ch, i) => add(ct, 'feFunc' + ch, { type: 'table', tableValues: METAL[kind].lut[i].join(' ') }));
+    return id;
+}
+// The grey (RGB), gold or medal picture, made once per plushie: same maths as the old SVG filters.
 function bakeTint(e) {
     const im = new Image();
     im.onload = () => {
@@ -618,18 +677,34 @@ function bakeTint(e) {
         const b = document.createElement('canvas'); b.width = W; b.height = H;
         const x = b.getContext('2d', { willReadFrequently: true });
         x.drawImage(im, 0, 0, W, H);
+        let px = null;
         try {
-            const id = x.getImageData(0, 0, W, H), px = id.data, lut = tintLut(e.kind);
+            const id = x.getImageData(0, 0, W, H), lut = tintLut(e.kind);
+            px = id.data;
             for (let i = 0; i < px.length; i += 4) {
                 const l = Math.round(0.213 * px[i] + 0.715 * px[i + 1] + 0.072 * px[i + 2]);
                 px[i] = lut[0][l]; px[i + 1] = lut[1][l]; px[i + 2] = lut[2][l];
             }
             x.putImageData(id, 0, 0);
-        } catch (err) {                                     // picture from another place (file:// in a normal browser): close enough
+        } catch (err) {                                     // picture from another place (file:// in a normal browser)
             x.clearRect(0, 0, W, H);
-            x.filter = e.kind === 'gold' ? 'grayscale(1) sepia(1) saturate(2.2) brightness(1.05)' : 'grayscale(1) contrast(0.63) brightness(1.35)';
+            x.filter = e.kind === 'gold' ? 'grayscale(1) sepia(1) saturate(2.2) brightness(1.05)'          // gold: close enough
+                : METAL[e.kind] ? 'url(#' + metalFilter(e.kind) + ')'                                       // medals: the exact colours
+                : 'grayscale(1) contrast(0.63) brightness(1.35)';
             x.drawImage(im, 0, 0, W, H);
             x.filter = 'none';
+        }
+        const M = METAL[e.kind];
+        if (M && M.glints) {                                 // where Platinum's sparkles go: well inside the plushie
+            const gl = [];
+            let seed = 7;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let tries = 0; tries < 4000 && gl.length < M.glints; tries++) {
+                const gx = px ? 0.14 + rnd() * 0.72 : 0.3 + rnd() * 0.4, gy = px ? 0.08 + rnd() * 0.84 : 0.3 + rnd() * 0.55;
+                const a = px ? px[(Math.floor(gy * H) * W + Math.floor(gx * W)) * 4 + 3] : 255;
+                if (a > 230 && gl.every(g => Math.hypot(g.x - gx, (g.y - gy) * 1.3) > (px ? 0.2 : 0.14))) gl.push({ x: gx, y: gy, off: rnd() * 10 });
+            }
+            e.glints = gl;
         }
         const done = bm => { e.base = bm; e.dirty = true; };
         if (window.createImageBitmap) createImageBitmap(b).then(done, () => done(b)); else done(b);
@@ -637,9 +712,7 @@ function bakeTint(e) {
     im.src = e.c.src;
 }
 function tintLut(kind) {
-    const T = kind === 'gold'
-        ? [[0.28, 0.62, 0.93, 1, 1], [0.16, 0.40, 0.72, 0.90, 0.98], [0.02, 0.06, 0.16, 0.42, 0.78]]
-        : null;
+    const T = METAL[kind] ? METAL[kind].lut : null;
     return [0, 1, 2].map(ch => {
         const out = new Uint8ClampedArray(256);
         for (let l = 0; l < 256; l++) {
@@ -1187,9 +1260,31 @@ function icon(id, st) {
     return svg;
 }
 
+// ------------------------------------------------------------------ who gets a Platinum, Silver or Bronze plushie
+// The first three people to own every item in itemIds (the catalog's 31 items), in the order they finished: "reached"
+// is when they got their newest item, the same time the website's leaderboard uses for ties. The same name on Twitch and
+// YouTube counts once (the earlier finish). users: the collection's users [{ n, p, plush, own: { id: time }, reached }].
+// Returns [{ u, medal: 'platinum' | 'silver' | 'bronze', at }], first finisher first.
+function medals(users, itemIds) {
+    const ids = (itemIds || []).filter(Boolean);
+    if (!ids.length) return [];
+    const best = new Map();
+    for (const u of users || []) {
+        const own = u && u.own;
+        if (!own || typeof own !== 'object' || typeof u.n !== 'string') continue;
+        let last = 0, all = true;
+        for (const id of ids) { if (own[id] == null) { all = false; break; } last = Math.max(last, +own[id] || 0); }
+        if (!all) continue;
+        const at = +u.reached || last, k = u.n.trim().toLowerCase(), o = best.get(k);
+        if (!o || at < o.at) best.set(k, { u, at });
+    }
+    return [...best.values()].sort((a, b) => a.at - b.at || String(a.u.n).localeCompare(String(b.u.n)))
+        .slice(0, 3).map((d, i) => ({ u: d.u, at: d.at, medal: ['platinum', 'silver', 'bronze'][i] }));
+}
+
 window.PlushieXmas = {
     ITEMS, ORDER, U, mount, onTalk, talkFx, live, icon, randomOutfit, render, geom, svgPoint, ensureItemAdj, addCut, cutPath, parseAdjFile, adjFileText,
-    defScale, moveItem,
+    defScale, moveItem, medals,
     get outfits() { return outfits; },
     get adj() { return adj; }, set adj(v) { adj = v || {}; }
 };

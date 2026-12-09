@@ -339,6 +339,9 @@ function load(d) {
   people = [...best.values()];
   byItems = people.slice().sort((a, b) => b.count - a.count || a.reached - b.reached);
   byItems.forEach((u, i) => u.rank = i + 1);
+  // The 1st, 2nd and 3rd to collect every item get a Platinum, Silver or Bronze plushie (2026-12-09)
+  for (const u of people) u.medal = '';
+  if (XM && XM.medals) for (const m of XM.medals(people, CAT.map(c => c.id))) m.u.medal = m.medal;
   byCoal = people.filter(u => u.coal > 0).sort((a, b) => b.coal - a.coal || a.coalAt - b.coalAt);
   byCoal.forEach((u, i) => u.coalRank = i + 1);
   const when = Date.parse(d.updated);
@@ -436,7 +439,9 @@ function plushEl(u, h, list) {
   d.style.height = h + 'px'; d.style.width = Math.round(h * A) + 'px';
   if (!u.plush) { d.classList.add('none'); d.style.width = Math.round(h * 0.75) + 'px'; d.textContent = '?'; d.title = 'No plushie claimed yet'; return d; }
   const img = new Image(); img.alt = ''; img.src = IMG(u.plush); d.appendChild(img);
-  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: outfitOf(list || worn(u)) });
+  const o = outfitOf(list || worn(u));
+  if (u.medal && XM && XM.ITEMS[u.medal]) o.tint = u.medal;          // Platinum / Silver / Bronze takes the plush effect spot
+  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: o });
   return d;
 }
 // banner: built-in ones are CSS (bn-snow...), new ones from the catalog can be a picture
@@ -496,7 +501,8 @@ function showPerson(u) {
   const me = document.getElementById('me'), list = worn(u), look = lookOf(list);
   const owned = CAT.filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
   const cosOwned = COSM.concat(COMMUNITY).filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
-  const wearing = list.filter(c => c.kind === 'item').map(c => c.name);
+  const wearing = (u.medal ? [{ platinum: 'Platinum plush', silver: 'Silver plush', bronze: 'Bronze plush' }[u.medal]] : [])
+    .concat(list.filter(c => c.kind === 'item' && !(u.medal && spotOf(c) === 'tint')).map(c => c.name));   // the medal plushie replaces RGB / Golden
   me.innerHTML = `<article class="profile"><div class="pf-plush"></div>
     <div class="pf-info"><div class="nmslot"></div>
       <div class="meta"><span>${plat(u)}</span><span><b>#${u.rank}</b> of ${people.length}</span><span><b>${u.count}</b> / ${TOTAL} items</span><span class="coal" style="justify-content:flex-start">${COAL_SVG}<b>${u.coal}</b>&nbsp;coal</span></div>

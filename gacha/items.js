@@ -209,6 +209,34 @@ window.GACHA_CATALOG = {
    "draw": "gold"
   }
  ],
+ "medals": [
+  {
+   "id": "platinum",
+   "name": "Platinum plush",
+   "draw": "platinum",
+   "place": 1
+  },
+  {
+   "id": "silver",
+   "name": "Silver plush",
+   "draw": "silver",
+   "place": 2
+  },
+  {
+   "id": "bronze",
+   "name": "Bronze plush",
+   "draw": "bronze",
+   "place": 3
+  }
+ ],
+ "rewards": [
+  {
+   "id": "coal_plush",
+   "name": "Coal plush",
+   "draw": "coal",
+   "coal": 50
+  }
+ ],
  "banners": [
   {
    "id": "banner_snow",

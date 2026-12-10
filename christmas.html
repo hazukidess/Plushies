@@ -78,6 +78,16 @@ code{font-family:var(--mono);font-size:.92em;background:var(--tag);color:var(--a
 .tile.legendary{border-color:var(--legend);box-shadow:0 0 0 2px color-mix(in srgb,var(--legend) 35%,transparent)}
 .tile.rare{border-color:color-mix(in srgb,var(--rare) 55%,var(--line))}
 .tile.unknown{background:transparent;border-style:dashed;color:var(--muted);align-content:center;min-height:132px}
+/* trophy plushies + the Coal plush (2026-12-09) */
+.tier.platinum{background:linear-gradient(90deg,#3f7f9c,#8fd3ee,#3f7f9c)}.tier.silver{background:#7d828a}.tier.bronze{background:#9a6a44}.tier.reward{background:#2b2b33}
+.tile.platinum{border-color:#8fd3ee;box-shadow:0 0 0 2px #8fd3ee55,0 0 16px #6ee0ff55}.tile.silver{border-color:#aab0b8}.tile.bronze{border-color:#c0905f}.tile.reward{border-color:#6b6f7d}
+/* the Coal plush before 50 coal: locked, but clicking it shows it on their plushie in Dress up */
+button.tile{font:inherit;color:inherit;cursor:pointer}
+.tile.locked{border-style:dashed;background:transparent}
+.tile.locked:hover{border-color:var(--accent)}
+.tile.locked:focus-visible,.opt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.tile.locked svg.xm-icon{opacity:.75}
+.opt.locked{border-style:dashed}
 .tile.unknown .q{font-family:var(--display);font-weight:700;font-size:44px;line-height:1}
 .cos{margin-top:12px;font-weight:700;color:var(--muted);font-size:14.5px}
 
@@ -140,8 +150,9 @@ footer{margin-top:28px;color:var(--muted);font-weight:700;font-size:14.5px}
 
 /* website cosmetics they own */
 h3{font-family:var(--display);font-weight:700;font-size:20px;margin:22px 0 0}
-.tile .sw{width:96px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:24px;overflow:hidden;background:var(--bg);color:var(--ink)}
-.tile .sw.bn{background-size:cover;background-position:center}
+/* background-color only: a full "background" here would wipe the built-in banners' patterns (bn-snow...). Picture banners
+   get their size and position inline (applyBanner). Fixed 2026-12-09. */
+.tile .sw{width:96px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:24px;overflow:hidden;background-color:var(--bg);color:var(--ink)}
 .tile.cosm{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 
 /* dress-up */
@@ -159,7 +170,7 @@ h3{font-family:var(--display);font-weight:700;font-size:20px;margin:22px 0 0}
 .opt{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:4px 10px 4px 6px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:var(--tag)}
 .opt svg.xm-icon{width:34px;height:28px;overflow:visible}
-.opt .mini{width:34px;height:24px;border-radius:6px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:13px}
+.opt .mini{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px}
 .opt.none{padding:4px 12px;color:var(--muted)}
 .dnote{min-height:1.4em;font-weight:800;color:var(--accent);font-size:14px}
 .cmdbox{grid-column:1/-1;display:grid;gap:6px}
@@ -210,7 +221,7 @@ dialog.zoom p{margin:8px 0 0;color:#fff;font-weight:800;text-align:center}
     <div class="how">
       <div><b>Pull</b><p>During gacha time 🎁 Twitch: the channel points reward. YouTube: <code>!redeem gacha</code>. Every pull gives 3 random things.</p></div>
       <div><b>Dress up</b><p>Find your name, press "Dress up", pick your look and paste the command it gives you in chat, like <code>!wear hat scarf_blue</code>.</p></div>
-      <div><b>Coal?</b><p>Santa thinks you've been naughty. Coal doesn't count for the ranking, but we keep score anyway.</p></div>
+      <div><b>Coal?</b><p>Santa thinks you've been naughty. Coal doesn't count for the ranking, but we keep score anyway. Reach 50 coal and the Coal plush is yours.</p></div>
     </div>
     <a class="guide-link" href="index.html">← All plushies</a>
   </header>
@@ -276,7 +287,16 @@ const COSM = [].concat(
   (CATALOG.banners || []).map(c => Object.assign({ kind: 'banner' }, c)),
   (CATALOG.fonts || []).map(c => Object.assign({ kind: 'font' }, c)),
   (CATALOG.effects || []).map(c => Object.assign({ kind: 'fx' }, c)));
-const BY_ID = Object.fromEntries(CAT.concat(COSM).map(c => [c.id, c]));
+// Trophy plushies (1st / 2nd / 3rd to own every item) and the Coal plush (50 coal), 2026-12-09: worn like items,
+// but never pulled and never counted in the collection
+const EXTRA = [].concat(
+  (CATALOG.medals || []).map(m => ({ id: m.id, name: m.name, base: m.draw, st: 0, kind: 'item', extra: 'medal', place: m.place | 0,
+    tier: ['', 'platinum', 'silver', 'bronze'][m.place | 0] || 'platinum' })),
+  (CATALOG.rewards || []).map(m => ({ id: m.id, name: m.name, base: m.draw, st: 0, kind: 'item', extra: 'coal', tier: 'reward', coal: m.coal || 50 })));
+const COAL_PLUSH = EXTRA.find(c => c.extra === 'coal');
+// not theirs yet: "Coal plush" with how far they are, for the locked tile and the Dress up preview
+const locked = (u, c) => c && c.extra === 'coal' && !u.own[c.id];
+const BY_ID = Object.fromEntries(CAT.concat(COSM, EXTRA).map(c => [c.id, c]));
 // Community banners come from the collection file (only the unlocked ones are ever in it)
 let COMMUNITY = [], COM_TOTAL = 0, AVATAR = [];
 const TOTAL = CAT.length;
@@ -332,16 +352,13 @@ function load(d) {
     u.own = u.own && typeof u.own === 'object' ? u.own : {};
     u.wear = Array.isArray(u.wear) ? u.wear : [];
     u.coal = +u.coal || 0; u.coalAt = +u.coalAt || 0; u.reached = +u.reached || 0; u.plush = u.plush || '';
-    u.count = Object.keys(u.own).filter(id => BY_ID[id] && BY_ID[id].kind === 'item').length;
+    u.count = Object.keys(u.own).filter(id => BY_ID[id] && BY_ID[id].kind === 'item' && !BY_ID[id].extra).length;
     const k = u.n.toLowerCase(), o = best.get(k);
     if (!o || u.count > o.count || (u.count === o.count && u.reached < o.reached)) best.set(k, u);
   }
   people = [...best.values()];
   byItems = people.slice().sort((a, b) => b.count - a.count || a.reached - b.reached);
   byItems.forEach((u, i) => u.rank = i + 1);
-  // The 1st, 2nd and 3rd to collect every item get a Platinum, Silver or Bronze plushie (2026-12-09)
-  for (const u of people) u.medal = '';
-  if (XM && XM.medals) for (const m of XM.medals(people, CAT.map(c => c.id))) m.u.medal = m.medal;
   byCoal = people.filter(u => u.coal > 0).sort((a, b) => b.coal - a.coal || a.coalAt - b.coalAt);
   byCoal.forEach((u, i) => u.coalRank = i + 1);
   const when = Date.parse(d.updated);
@@ -439,9 +456,7 @@ function plushEl(u, h, list) {
   d.style.height = h + 'px'; d.style.width = Math.round(h * A) + 'px';
   if (!u.plush) { d.classList.add('none'); d.style.width = Math.round(h * 0.75) + 'px'; d.textContent = '?'; d.title = 'No plushie claimed yet'; return d; }
   const img = new Image(); img.alt = ''; img.src = IMG(u.plush); d.appendChild(img);
-  const o = outfitOf(list || worn(u));
-  if (u.medal && XM && XM.ITEMS[u.medal]) o.tint = u.medal;          // Platinum / Silver / Bronze takes the plush effect spot
-  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: o });
+  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: outfitOf(list || worn(u)) });
   return d;
 }
 // banner: built-in ones are CSS (bn-snow...), new ones from the catalog can be a picture
@@ -500,9 +515,9 @@ function showPerson(u) {
   current = u; dress = null;
   const me = document.getElementById('me'), list = worn(u), look = lookOf(list);
   const owned = CAT.filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
+  const extras = EXTRA.filter(c => u.own[c.id]);
   const cosOwned = COSM.concat(COMMUNITY).filter(c => u.own[c.id]).sort((a, b) => u.own[a.id] - u.own[b.id]);
-  const wearing = (u.medal ? [{ platinum: 'Platinum plush', silver: 'Silver plush', bronze: 'Bronze plush' }[u.medal]] : [])
-    .concat(list.filter(c => c.kind === 'item' && !(u.medal && spotOf(c) === 'tint')).map(c => c.name));   // the medal plushie replaces RGB / Golden
+  const wearing = list.filter(c => c.kind === 'item').map(c => c.name);
   me.innerHTML = `<article class="profile"><div class="pf-plush"></div>
     <div class="pf-info"><div class="nmslot"></div>
       <div class="meta"><span>${plat(u)}</span><span><b>#${u.rank}</b> of ${people.length}</span><span><b>${u.count}</b> / ${TOTAL} items</span><span class="coal" style="justify-content:flex-start">${COAL_SVG}<b>${u.coal}</b>&nbsp;coal</span></div>
@@ -512,12 +527,26 @@ function showPerson(u) {
       <div class="pf-actions"><button class="btn ghost" id="dress-open">👗 Dress up</button></div></div></article>
     <div id="dress-slot"></div>
     <div class="items" id="items"></div>
-    <h3 id="cos-h" hidden>Page cosmetics</h3><div class="items" id="cos-items"></div>`;
+    <h3 id="cos-h" hidden>Page cosmetics (${COSM.filter(c => u.own[c.id]).length}/${COSM.length})</h3><div class="items" id="cos-items"></div>`;
   const art = me.querySelector('.profile');
   applyBanner(art, look.banner);
   me.querySelector('.nmslot').replaceWith(nameEl('div', u, look));
   me.querySelector('.pf-plush').appendChild(plushEl(u, 190, list));
   const box = me.querySelector('#items');
+  for (const c of extras) {                                         // trophies and the Coal plush first: they're special
+    const t = document.createElement('div'); t.className = 'tile ' + c.tier;
+    if (XM) t.appendChild(XM.icon(c.base, c.st));
+    const what = c.extra === 'coal' ? c.coal + ' coal' : ['', '1st', '2nd', '3rd'][c.place] + ' to collect all';
+    t.insertAdjacentHTML('beforeend', `<span class="tn">${esc(c.name)}</span><span class="tier ${c.tier}">${what}</span><span class="when">got it ${day(u.own[c.id])}</span>`);
+    box.appendChild(t);
+  }
+  if (locked(u, COAL_PLUSH)) {                                     // not theirs yet: locked, click to see it on their plushie
+    const t = document.createElement('button'); t.className = 'tile reward locked'; t.title = 'Preview it on your plushie';
+    if (XM) t.appendChild(XM.icon(COAL_PLUSH.base, 0));
+    t.insertAdjacentHTML('beforeend', `<span class="tn">${esc(COAL_PLUSH.name)}</span><span class="tier reward">🔒 ${Math.min(u.coal, COAL_PLUSH.coal)} / ${COAL_PLUSH.coal} coal</span><span class="when">click to preview</span>`);
+    t.addEventListener('click', () => openDress(u, COAL_PLUSH.id));
+    box.appendChild(t);
+  }
   for (const c of owned) {
     const t = document.createElement('div'); t.className = 'tile ' + c.tier;
     if (XM) t.appendChild(XM.icon(c.base, c.st));
@@ -540,14 +569,24 @@ function showPerson(u) {
 }
 
 // ---------- dress-up: try a look, get the command ----------
-function openDress(u) {
-  if (dress && dress.u === u) { dress = null; document.getElementById('dress-slot').textContent = ''; return; }
-  dress = { u, pick: worn(u).map(c => c.id), note: '' };
+// preview: the id of something locked (the Coal plush before 50 coal) to try on the plushie; it never goes in the command
+function openDress(u, preview) {
+  if (dress && dress.u === u && !preview) { dress = null; document.getElementById('dress-slot').textContent = ''; return; }
+  if (dress && dress.u === u && preview) { dress.preview = preview; dress.note = lockNote(u, BY_ID[preview]); renderDress(); document.getElementById('dress-slot').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  dress = { u, pick: worn(u).map(c => c.id), note: preview ? lockNote(u, BY_ID[preview]) : '', preview: preview || null };
   renderDress();
   document.getElementById('dress-slot').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+const lockNote = (u, c) => `${c.name} is locked: it's yours at ${c.coal} coal (you have ${u.coal}). This is how it will look; the command leaves it out until then.`;
 function choose(id, spot) {
-  const u = dress.u, before = resolve(dress.pick, canWear(u)).kept;
+  const u = dress.u;
+  if (id && locked(u, BY_ID[id])) {                                 // try it on, don't put it in the command
+    dress.preview = dress.preview === id ? null : id;
+    dress.note = dress.preview ? lockNote(u, BY_ID[id]) : '';
+    renderDress(); return;
+  }
+  if (spot === spotOf(BY_ID[dress.preview] || { kind: '' })) dress.preview = null;   // another choice in the same spot ends the preview
+  const before = resolve(dress.pick, canWear(u)).kept;
   let pick = before.filter(c => spotOf(c) !== spot).map(c => c.id);
   dress.note = '';
   if (id) {
@@ -571,21 +610,24 @@ function renderDress() {
         <div class="cmdhelp">Paste it in ${u.p === 'youtube' ? 'YouTube' : 'Twitch'} chat during the stream. It sets your whole look at once, and <code>!undress</code> takes everything off.
           The bot only uses the items of whoever types it, so trying looks on someone else's plushie here changes nothing for them.${cmd.length > YT_MAX ? ' <b>Too long for YouTube chat (200 letters): take something off.</b>' : ''}</div></div>
     </section>`;
-  slot.querySelector('.dpl').appendChild(plushEl(u, 240, list));
+  const pv = dress.preview && BY_ID[dress.preview], shown = pv ? list.filter(c => spotOf(c) !== spotOf(pv)).concat(pv) : list;
+  slot.querySelector('.dpl').appendChild(plushEl(u, 240, shown));
   const prev = rowEl(u, list, null); slot.querySelector('.drow').appendChild(prev);
   const spots = slot.querySelector('.spots');
-  const ownedAll = CAT.concat(COSM, COMMUNITY).filter(c => can[c.id]);
+  const ownedAll = EXTRA.concat(CAT, COSM, COMMUNITY).filter(c => can[c.id]);
   for (const sp of Object.keys(SPOTS)) {
-    const opts = ownedAll.filter(c => spotOf(c) === sp); if (!opts.length) continue;
-    const on = list.find(c => spotOf(c) === sp);
+    const opts = ownedAll.filter(c => spotOf(c) === sp);
+    if (sp === 'tint' && locked(u, COAL_PLUSH)) opts.push(COAL_PLUSH);          // locked, but they can try it on
+    if (!opts.length) continue;
+    const on = pv && spotOf(pv) === sp ? pv : list.find(c => spotOf(c) === sp);
     const g = document.createElement('div'); g.className = 'spot';
     g.innerHTML = `<b>${SPOTS[sp]}</b><div class="opts"></div>`;
     const os = g.querySelector('.opts');
     const add = (c, label) => {
-      const b = document.createElement('button'); b.className = 'opt' + (c ? '' : ' none'); b.setAttribute('aria-pressed', c ? on === c : !on);
+      const b = document.createElement('button'); b.className = 'opt' + (c ? '' : ' none') + (locked(u, c) ? ' locked' : ''); b.setAttribute('aria-pressed', c ? on === c : !on);
       if (c && c.kind === 'item' && XM) b.appendChild(XM.icon(c.base, c.st));
       else if (c) b.appendChild(cosSwatch(c, 'mini'));
-      b.append(label);
+      b.append(locked(u, c) ? `🔒 ${label} (${Math.min(u.coal, c.coal)}/${c.coal} coal)` : label);
       b.addEventListener('click', () => choose(c ? c.id : null, sp));
       os.appendChild(b);
     };

@@ -14,6 +14,7 @@
 (function () {
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
+const NOPX = /[?&]nopx\b/.test(location.search);          // ?nopx: draw as if the picture's pixels can't be read (file://)
 const LITE_ON = !(/[?&]xmold=1\b/.test(location.search) || window.PLUSHIE_XMAS_OLD === true) && typeof DOMMatrix === 'function';
 const U = 1000;                                   // 1 picture height = 1000 units
 const FIT = window.PLUSHIE_XMAS_FIT || {};
@@ -35,11 +36,13 @@ const ITEMS = {
     umaears:   { slot: 'ears',    name: '🐴 Uma ears', styles: ['Brown', 'Black', 'White', 'Grey'] },
     rgb:       { slot: 'tint',    name: '🌈 RGB glow' },
     gold:      { slot: 'tint',    name: '🏆 Golden plush' },
-    // (2026-12-09) The 1st, 2nd and 3rd person to collect all 31 items. Not in the gacha and not in Streamer.bot: the
-    // website and the OBS overlays work out who they are from the collection (medals() below) and use the tint slot.
+    // (2026-12-09) Trophy plushies for the 1st, 2nd and 3rd person to own all 31 items: Streamer.bot gives them out
+    // ("medals" in gacha_catalog.js), they're worn like any item. Not in the gacha.
     platinum:  { slot: 'tint',    name: '💠 Platinum plush' },
     silver:    { slot: 'tint',    name: '🥈 Silver plush' },
-    bronze:    { slot: 'tint',    name: '🥉 Bronze plush' }
+    bronze:    { slot: 'tint',    name: '🥉 Bronze plush' },
+    // (2026-12-09) theirs once their coal reaches 50 ("rewards" in gacha_catalog.js)
+    coal:      { slot: 'tint',    name: '🪨 Coal plush' }
 };
 const ORDER = ['tint', 'wrap', 'lights', 'neck', 'ears', 'head', 'face', 'clip'];   // glasses go over hats/antlers so "2027" stays readable   // drawing order, back to front
 const FX_ONLY = { sparkle: 1, breath: 1 };
@@ -367,19 +370,42 @@ function paperPattern(defs, id, st) {
 // (hair included; the gift wrap's "don't wrap here" strokes don't affect it). Gold: the whole plushie turns gold, with a shine.
 // Platinum / Silver / Bronze (2026-12-09): the same as gold with their own colours (from Blue Archive's Total Assault
 // trophies); Platinum also has a rainbow shine, a soft cyan glow and little sparkles. Preview: dev/gacha_preview/medal_plush_preview.html
+// Coal plush (2026-12-09): charcoal black, matte (no shine: charcoal doesn't shine), with a texture. It never moves.
 // lut: brightness of the grey picture (dark .. bright, 5 steps) -> red, green, blue.
-// shine: [offset, r, g, b, alpha] stops of the band that sweeps across for 45% of every "period" seconds.
+// shine: [offset, r, g, b, alpha] stops of the band that sweeps across for 45% of every "period" seconds (none: no shine).
+// glow: soft light around the plushie. glints: sparkles that flash now and then (glintColor = their halo).
+// motes: { n, color: [r, g, b] } little lights drifting up. tex: texture made once (grain = fine noise,
+// lumps = big bumps, pores = dark pits, ash = grey dust), only where the page can read the picture's pixels.
 const CLEAR = a => [a, 255, 255, 255, 0];
+// Platinum's look: Hazu is choosing (2026-12-09) between the one on stream now and three purple ones
+// (dev/gacha_preview/medal_plush_preview.html shows all four). Change PLATINUM_PICK to 'a', 'b' or 'c' to switch.
+const PURPLE_SHINE = [CLEAR(0), CLEAR(0.36), [0.43, 255, 165, 240, 0.55], [0.5, 238, 220, 255, 0.95], [0.57, 165, 130, 255, 0.6], CLEAR(0.64), CLEAR(1)];
+const PLAT_LUT = [[0.16, 0.45, 0.74, 0.88, 0.97], [0.27, 0.61, 0.87, 0.96, 1], [0.40, 0.74, 0.94, 0.99, 1]];
+const PLATINUM_LOOKS = {
+    now: { lut: PLAT_LUT, period: 2.8, glow: 'rgba(110,225,255,0.8)', glints: 6, glintColor: 'rgba(160,235,255,0.95)',
+           shine: [CLEAR(0), CLEAR(0.36), [0.43, 255, 190, 235, 0.5], [0.5, 205, 250, 255, 0.95], [0.57, 200, 195, 255, 0.5], CLEAR(0.64), CLEAR(1)],
+           icon: ['#ffffff', '#d4f3ff', '#8fd3ee', '#3f7f9c'] },
+    a:   { lut: PLAT_LUT, period: 2.8, glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
+           icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c'] },
+    b:   { lut: PLAT_LUT, period: 2.8, glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
+           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c'] },
+    c:   { lut: [[0.24, 0.53, 0.79, 0.92, 0.99], [0.18, 0.46, 0.73, 0.88, 0.98], [0.40, 0.73, 0.93, 0.99, 1]], period: 2.8,
+           glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
+           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#eadfff', '#c3a6f5', '#6b4f9e'] }
+};
+const PLATINUM_PICK = 'now';
 const METAL = {
     gold:     { lut: [[0.28, 0.62, 0.93, 1, 1], [0.16, 0.40, 0.72, 0.90, 0.98], [0.02, 0.06, 0.16, 0.42, 0.78]], period: 3.2,
                 shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 251, 224, 0.85], CLEAR(0.58), CLEAR(1)] },
-    platinum: { lut: [[0.16, 0.45, 0.74, 0.88, 0.97], [0.27, 0.61, 0.87, 0.96, 1], [0.40, 0.74, 0.94, 0.99, 1]], period: 2.8,
-                shine: [CLEAR(0), CLEAR(0.36), [0.43, 255, 190, 235, 0.5], [0.5, 205, 250, 255, 0.95], [0.57, 200, 195, 255, 0.5], CLEAR(0.64), CLEAR(1)],
-                glow: 'rgba(110,225,255,0.8)', glints: 6 },
+    platinum: PLATINUM_LOOKS[PLATINUM_PICK] || PLATINUM_LOOKS.now,
     silver:   { lut: [[0.05, 0.22, 0.43, 0.63, 0.88], [0.055, 0.23, 0.445, 0.65, 0.90], [0.065, 0.245, 0.47, 0.67, 0.91]], period: 3.2,
                 shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 255, 255, 0.9], CLEAR(0.58), CLEAR(1)] },
     bronze:   { lut: [[0.21, 0.415, 0.68, 0.89, 0.985], [0.11, 0.277, 0.495, 0.69, 0.93], [0.05, 0.185, 0.36, 0.525, 0.76]], period: 3.2,
-                shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 232, 195, 0.85], CLEAR(0.58), CLEAR(1)] }
+                shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 232, 195, 0.85], CLEAR(0.58), CLEAR(1)] },
+    // Coal: the "fine grain" texture, Hazu's pick (2026-12-09). The other two from the preview: rough = { grain: 0.4, lumps: 0.4,
+    // pores: 0.5 }; rough with ash = { grain: 0.4, lumps: 0.4, pores: 0.5, ash: 0.45 } plus glow: 'rgba(170,172,180,0.45)'
+    coal:     { lut: [[0.012, 0.035, 0.08, 0.15, 0.29], [0.012, 0.035, 0.08, 0.15, 0.29], [0.016, 0.042, 0.09, 0.165, 0.31]],
+                tex: { grain: 0.5 } }
 };
 const isTint = id => !!ITEMS[id] && ITEMS[id].slot === 'tint';
 function drawTint(c, kind) {
@@ -403,7 +429,7 @@ function drawTint(c, kind) {
         add(lg, 'animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: `${W} 0`, dur: '2.4s', repeatCount: 'indefinite' });
         add(host, 'rect', { x: -10, y: -10, width: W + 20, height: U + 20, fill: `url(#${p}rgb)`, style: 'mix-blend-mode:color' });
         add(host, 'rect', { x: -10, y: -10, width: W + 20, height: U + 20, fill: `url(#${p}rgb)`, opacity: 0.28, style: 'mix-blend-mode:screen' });
-    } else {
+    } else if (M.shine) {
         const sh = add(c.defs, 'linearGradient', { id: p + 'shine', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: W, y2: U * 0.6 });
         M.shine.forEach(([o, r, gg, b, op]) => add(sh, 'stop', { offset: o, 'stop-color': `rgb(${r},${gg},${b})`, 'stop-opacity': op }));
         add(sh, 'animateTransform', { attributeName: 'gradientTransform', type: 'translate', values: `${-W * 1.4} 0; ${W * 1.4} 0; ${W * 1.4} 0`, keyTimes: '0; 0.45; 1', dur: M.period + 's', repeatCount: 'indefinite' });
@@ -614,10 +640,10 @@ function tintFrame(e, t) {
     const cv = e.tint, x = cv.getContext('2d'), w = cv.width, h = cv.height, M = METAL[e.kind];
     let shine = -1;
     if (M) {                                                 // gold and the medal plushies
-        const ph = (t % M.period) / M.period;
+        const ph = M.shine ? (t % M.period) / M.period : 1;
         if (ph < 0.45) shine = ph / 0.45;
         const flash = !!e.glints && e.glints.some(g => glintK(g, t) >= 0.02);
-        const busy = shine >= 0 || flash;
+        const busy = shine >= 0 || flash || !!M.motes;
         if (!busy && e.idle && !e.dirty) return;             // shine is off the plushie: the picture doesn't change
         e.idle = !busy;
     }
@@ -638,18 +664,78 @@ function tintFrame(e, t) {
     x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1;
     x.drawImage(e.base, 0, 0, w, h);
     x.globalCompositeOperation = 'source-over';
-    if (e.glints) {                                          // Platinum: little white sparkles with a pale blue glow
+    if (e.glints) {                                          // Platinum: little white sparkles with a coloured glow
         if (!GLINT_PATH && window.Path2D) GLINT_PATH = new Path2D(GLINT);
         for (const g of e.glints) {
             const k = glintK(g, t);
             if (k < 0.02 || !GLINT_PATH) continue;
             const r = w * 0.05 * (0.6 + 0.4 * k);
             x.setTransform(r, 0, 0, r, g.x * w, g.y * h);
-            x.globalAlpha = k; x.shadowColor = 'rgba(160,235,255,0.95)'; x.shadowBlur = 8;
+            x.globalAlpha = k; x.shadowColor = (M && M.glintColor) || 'rgba(160,235,255,0.95)'; x.shadowBlur = 8;
             x.fillStyle = '#ffffff'; x.fill(GLINT_PATH);
         }
         x.shadowBlur = 0; x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
     }
+    if (M && M.motes) {                                      // little lights drifting up around the plushie, fading in and out
+        const [cr, cg, cb] = M.motes.color;
+        for (let i = 0; i < M.motes.n; i++) {
+            const sp = 0.07 + (i * 37 % 11) / 110, life = (t * sp + i * 0.618) % 1;
+            const mx = (0.08 + ((i * 0.381) % 1) * 0.84 + 0.035 * Math.sin(t * 1.3 + i)) * w, my = (1.02 - life * 1.05) * h;
+            const a = Math.sin(life * Math.PI) * 0.9, r = w * (0.008 + 0.006 * ((i * 7) % 3));
+            const rg = x.createRadialGradient(mx, my, 0, mx, my, r * 3);
+            rg.addColorStop(0, `rgba(255,240,255,${a})`); rg.addColorStop(0.3, `rgba(${cr},${cg},${cb},${0.8 * a})`); rg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+            x.fillStyle = rg; x.fillRect(mx - r * 3, my - r * 3, r * 6, r * 6);
+        }
+    }
+}
+// The coal texture as its own layers, never reading the plushie's pixels, so it looks the same on a page opened
+// straight from the folder (file://), where the browser won't let a page read a picture's pixels.
+// grain: a grey layer (50% grey = no change) laid over the coloured plushie with "overlay": on dark colours that's
+// "times 2 x grey", so grey 0.4 makes a pixel 20% darker and 0.6 makes it 20% lighter. ash: light grey dust on top.
+function texLayers(T, W, H) {
+    const S = Math.max(W, H), lumps = noise(12, 3), pores = noise(48, 5), ash = noise(26, 9), ashFine = noise(80, 13);
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const g = document.createElement('canvas'); g.width = W; g.height = H;
+    const gi = g.getContext('2d').createImageData(W, H), gp = gi.data;
+    const a = T.ash ? document.createElement('canvas') : null;
+    let ai = null;
+    if (a) { a.width = W; a.height = H; ai = a.getContext('2d').createImageData(W, H); }
+    for (let k = 0, i = 0; k < W * H; k++, i += 4) {
+        const u = (k % W) / S, v = Math.floor(k / W) / S;           // bumps keep their size on tall and wide plushies
+        let f = 1;
+        if (T.lumps) f *= 1 - T.lumps / 2 + T.lumps * lumps(u, v);
+        if (T.pores) { const q = pores(u, v); if (q < 0.3) f *= 1 - T.pores * (0.3 - q) / 0.3; }
+        if (T.grain) f *= 1 - T.grain / 2 + T.grain * rnd();
+        gp[i] = gp[i + 1] = gp[i + 2] = Math.max(0, Math.min(255, Math.round(127.5 * f))); gp[i + 3] = 255;
+        if (ai) {
+            const m = Math.max(0, (ash(u, v) - 0.66) / 0.34) * (0.4 + 0.6 * ashFine(u, v)) * T.ash * 2.2 * (0.6 + 0.4 * rnd());
+            if (m > 0) { const c = 120 + 40 * rnd(); ai.data[i] = ai.data[i + 1] = c; ai.data[i + 2] = c + 4; ai.data[i + 3] = Math.round(Math.min(1, m) * 255); }
+        }
+    }
+    g.getContext('2d').putImageData(gi, 0, 0);
+    if (a) a.getContext('2d').putImageData(ai, 0, 0);
+    return { grain: g, ash: a };
+}
+// x: the bake canvas, already in the coal colours; im: the plushie picture (its shape)
+function applyTex(x, im, W, H, T) {
+    const L = texLayers(T, W, H), gx = L.grain.getContext('2d');
+    gx.globalCompositeOperation = 'destination-in'; gx.drawImage(im, 0, 0, W, H);       // the grain only where the plushie is
+    x.globalCompositeOperation = 'overlay'; x.drawImage(L.grain, 0, 0);
+    if (L.ash) { x.globalCompositeOperation = 'source-atop'; x.drawImage(L.ash, 0, 0); }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, W, H);          // the plushie's own edges again
+    x.globalCompositeOperation = 'source-over';
+}
+// smooth random bumps for the coal texture: an n x n grid of random values, blended (value noise). u, v from 0 to 1.
+function noise(n, seed) {
+    const g = new Float32Array((n + 1) * (n + 1));
+    for (let i = 0; i < g.length; i++) { seed = (seed * 16807) % 2147483647; g[i] = seed / 2147483647; }
+    return (u, v) => {
+        const x = u * n, y = v * n, i = Math.max(0, Math.min(n - 1, Math.floor(x))), j = Math.max(0, Math.min(n - 1, Math.floor(y)));
+        const fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const a = g[j * (n + 1) + i], b = g[j * (n + 1) + i + 1], c = g[(j + 1) * (n + 1) + i], d = g[(j + 1) * (n + 1) + i + 1];
+        return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
 }
 // The metal colours as an SVG filter, for when the page can't read the picture's pixels (file:// in a normal browser)
 function metalFilter(kind) {
@@ -679,6 +765,7 @@ function bakeTint(e) {
         x.drawImage(im, 0, 0, W, H);
         let px = null;
         try {
+            if (NOPX) throw new Error('?nopx');                      // test the file:// way on a local server
             const id = x.getImageData(0, 0, W, H), lut = tintLut(e.kind);
             px = id.data;
             for (let i = 0; i < px.length; i += 4) {
@@ -695,6 +782,7 @@ function bakeTint(e) {
             x.filter = 'none';
         }
         const M = METAL[e.kind];
+        if (M && M.tex) applyTex(x, im, W, H, M.tex);               // coal: its texture, the same on every page
         if (M && M.glints) {                                 // where Platinum's sparkles go: well inside the plushie
             const gl = [];
             let seed = 7;
@@ -1209,7 +1297,15 @@ const ICON_VB = {
     hat: '-0.62 -0.84 1.48 1.02', antlers: '-0.76 -0.82 1.52 0.98', snowflake: '-0.54 -0.54 1.08 1.08', holly: '-0.62 -0.5 1.24 0.82',
     scarf: '-0.62 -0.2 1.24 1.02', collar: '-0.6 -0.2 1.2 0.62', bow: '-0.58 -0.4 1.16 0.95', gift: '-0.62 -0.72 1.24 1.34',
     lights: '-0.78 -0.62 1.56 1.02', sparkle: '-1.15 -1.15 2.3 2.3', breath: '-1.05 -0.8 2.1 1.6',
-    glasses: '-0.66 -0.62 1.32 0.9', catears: '-0.58 -0.46 1.16 0.6', umaears: '-0.56 -0.7 1.12 0.84', rgb: '-0.62 -0.66 1.24 1.32', gold: '-0.62 -0.66 1.24 1.32'
+    glasses: '-0.66 -0.62 1.32 0.9', catears: '-0.58 -0.46 1.16 0.6', umaears: '-0.56 -0.7 1.12 0.84', rgb: '-0.62 -0.66 1.24 1.32', gold: '-0.62 -0.66 1.24 1.32',
+    platinum: '-0.62 -0.66 1.24 1.32', silver: '-0.62 -0.66 1.24 1.32', bronze: '-0.62 -0.66 1.24 1.32', coal: '-0.62 -0.66 1.24 1.32'
+};
+// the little plushie shape's colours (light to dark, outline) for the trophy and coal plushies
+const ICON_COLS = {
+    platinum: () => (METAL.platinum.icon || PLATINUM_LOOKS.now.icon).concat('#2f5f74'),
+    silver: () => ['#f4f4f4', '#c9ccd1', '#8a8e94', '#3a3d42', '#2a2c30'],
+    bronze: () => ['#fdf0cd', '#e0b48c', '#a8744c', '#543622', '#3e2716'],
+    coal: () => ['#4a4c52', '#2a2c31', '#17181c', '#0a0a0c', '#000000']
 };
 function icon(id, st) {
     const svg = document.createElementNS(NS, 'svg'), p = 'xi' + (++uid) + '_';
@@ -1238,7 +1334,7 @@ function icon(id, st) {
             const g = add(grp, 'g', { transform: `translate(${x} ${y}) rotate(${r}) scale(${k})` });
             add(g, 'path', { d: STAR, fill: '#fff', stroke: '#f2a900', 'stroke-width': 0.14, 'paint-order': 'stroke' });
         }
-    } else if (id === 'rgb' || id === 'gold') {        // a little plushie shape, rainbow or gold
+    } else if (id === 'rgb' || id === 'gold' || ICON_COLS[id]) {        // a little plushie shape: rainbow, gold, a trophy metal or coal
         const sil = 'M-0.1 0.62 C-0.45 0.62 -0.5 0.3 -0.38 0.16 C-0.55 0.1 -0.52 -0.1 -0.36 -0.12 C-0.5 -0.5 -0.2 -0.62 0 -0.62 C0.2 -0.62 0.5 -0.5 0.36 -0.12 C0.52 -0.1 0.55 0.1 0.38 0.16 C0.5 0.3 0.45 0.62 0.1 0.62 Z';
         if (id === 'rgb') {
             const lg = add(defs, 'linearGradient', { id: p + 'irgb', gradientUnits: 'userSpaceOnUse', x1: -0.6, y1: 0, x2: 0.6, y2: 0, spreadMethod: 'repeat' });
@@ -1246,11 +1342,15 @@ function icon(id, st) {
             add(lg, 'animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: '1.2 0', dur: '2.4s', repeatCount: 'indefinite' });
             add(grp, 'path', { d: sil, fill: `url(#${p}irgb)`, stroke: '#222', 'stroke-width': 0.04 });
         } else {
-            grad(defs, p + 'igold', 'linearGradient', { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, '#fff3b0'], [0.4, '#f2c230'], [0.75, '#c08a10'], [1, '#7a4e05']]);
-            add(grp, 'path', { d: sil, fill: `url(#${p}igold)`, stroke: '#6b4304', 'stroke-width': 0.04 });
-            add(grp, 'path', { d: 'M-0.2 -0.42 Q-0.05 -0.5 0.08 -0.46', stroke: '#fff', 'stroke-opacity': 0.8, 'stroke-width': 0.05, fill: 'none', 'stroke-linecap': 'round' });
+            const k = ICON_COLS[id] ? ICON_COLS[id]() : ['#fff3b0', '#f2c230', '#c08a10', '#7a4e05', '#6b4304'];
+            grad(defs, p + 'igold', 'linearGradient', { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, k[0]], [0.4, k[1]], [0.75, k[2]], [1, k[3]]]);
+            add(grp, 'path', { d: sil, fill: `url(#${p}igold)`, stroke: k[4], 'stroke-width': 0.04 });
+            if (METAL[id] && METAL[id].glow)                // platinum: its glow
+                add(grp, 'path', { d: sil, fill: 'none', stroke: METAL[id].glow, 'stroke-width': 0.08, 'stroke-opacity': 0.55, style: 'filter:blur(0.03px)' });
+            if (id !== 'coal')                              // coal doesn't shine
+                add(grp, 'path', { d: 'M-0.2 -0.42 Q-0.05 -0.5 0.08 -0.46', stroke: '#fff', 'stroke-opacity': 0.8, 'stroke-width': 0.05, fill: 'none', 'stroke-linecap': 'round' });
         }
-        for (const x of [-0.13, 0.13]) add(grp, 'circle', { cx: x, cy: -0.28, r: 0.045, fill: '#222', 'fill-opacity': 0.75 });
+        for (const x of [-0.13, 0.13]) add(grp, 'circle', { cx: x, cy: -0.28, r: 0.045, fill: id === 'coal' ? '#8a8d96' : '#222', 'fill-opacity': 0.75 });
     } else if (id === 'breath') {
         const f = add(defs, 'filter', { id: p + 'pb', x: '-1', y: '-1', width: '3', height: '3' });
         add(f, 'feGaussianBlur', { stdDeviation: 0.05 });
@@ -1260,31 +1360,9 @@ function icon(id, st) {
     return svg;
 }
 
-// ------------------------------------------------------------------ who gets a Platinum, Silver or Bronze plushie
-// The first three people to own every item in itemIds (the catalog's 31 items), in the order they finished: "reached"
-// is when they got their newest item, the same time the website's leaderboard uses for ties. The same name on Twitch and
-// YouTube counts once (the earlier finish). users: the collection's users [{ n, p, plush, own: { id: time }, reached }].
-// Returns [{ u, medal: 'platinum' | 'silver' | 'bronze', at }], first finisher first.
-function medals(users, itemIds) {
-    const ids = (itemIds || []).filter(Boolean);
-    if (!ids.length) return [];
-    const best = new Map();
-    for (const u of users || []) {
-        const own = u && u.own;
-        if (!own || typeof own !== 'object' || typeof u.n !== 'string') continue;
-        let last = 0, all = true;
-        for (const id of ids) { if (own[id] == null) { all = false; break; } last = Math.max(last, +own[id] || 0); }
-        if (!all) continue;
-        const at = +u.reached || last, k = u.n.trim().toLowerCase(), o = best.get(k);
-        if (!o || at < o.at) best.set(k, { u, at });
-    }
-    return [...best.values()].sort((a, b) => a.at - b.at || String(a.u.n).localeCompare(String(b.u.n)))
-        .slice(0, 3).map((d, i) => ({ u: d.u, at: d.at, medal: ['platinum', 'silver', 'bronze'][i] }));
-}
-
 window.PlushieXmas = {
     ITEMS, ORDER, U, mount, onTalk, talkFx, live, icon, randomOutfit, render, geom, svgPoint, ensureItemAdj, addCut, cutPath, parseAdjFile, adjFileText,
-    defScale, moveItem, medals,
+    defScale, moveItem,
     get outfits() { return outfits; },
     get adj() { return adj; }, set adj(v) { adj = v || {}; }
 };

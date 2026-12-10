@@ -377,23 +377,24 @@ function paperPattern(defs, id, st) {
 // motes: { n, color: [r, g, b] } little lights drifting up. tex: texture made once (grain = fine noise,
 // lumps = big bumps, pores = dark pits, ash = grey dust), only where the page can read the picture's pixels.
 const CLEAR = a => [a, 255, 255, 255, 0];
-// Platinum's look: Hazu is choosing (2026-12-09) between the one on stream now and three purple ones
-// (dev/gacha_preview/medal_plush_preview.html shows all four). Change PLATINUM_PICK to 'a', 'b' or 'c' to switch.
+// Platinum's look: Hazu picked A, purple sparkle (2026-12-10). "now" is the first look (icy blue), b and c are the
+// other purple ones (dev/gacha_preview/medal_plush_preview.html shows all four). PLATINUM_PICK switches between them.
+// icon = the small plushie on the website, light to dark, then its outline.
 const PURPLE_SHINE = [CLEAR(0), CLEAR(0.36), [0.43, 255, 165, 240, 0.55], [0.5, 238, 220, 255, 0.95], [0.57, 165, 130, 255, 0.6], CLEAR(0.64), CLEAR(1)];
 const PLAT_LUT = [[0.16, 0.45, 0.74, 0.88, 0.97], [0.27, 0.61, 0.87, 0.96, 1], [0.40, 0.74, 0.94, 0.99, 1]];
 const PLATINUM_LOOKS = {
     now: { lut: PLAT_LUT, period: 2.8, glow: 'rgba(110,225,255,0.8)', glints: 6, glintColor: 'rgba(160,235,255,0.95)',
            shine: [CLEAR(0), CLEAR(0.36), [0.43, 255, 190, 235, 0.5], [0.5, 205, 250, 255, 0.95], [0.57, 200, 195, 255, 0.5], CLEAR(0.64), CLEAR(1)],
-           icon: ['#ffffff', '#d4f3ff', '#8fd3ee', '#3f7f9c'] },
+           icon: ['#ffffff', '#d4f3ff', '#8fd3ee', '#3f7f9c', '#2f5f74'] },
     a:   { lut: PLAT_LUT, period: 2.8, glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
-           icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c'] },
+           icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c', '#3a2768'] },
     b:   { lut: PLAT_LUT, period: 2.8, glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
-           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c'] },
+           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#e6dcff', '#b18cff', '#5a3a9c', '#3a2768'] },
     c:   { lut: [[0.24, 0.53, 0.79, 0.92, 0.99], [0.18, 0.46, 0.73, 0.88, 0.98], [0.40, 0.73, 0.93, 0.99, 1]], period: 2.8,
            glow: 'rgba(170,110,255,0.85)', glints: 6, glintColor: 'rgba(200,130,255,0.95)', shine: PURPLE_SHINE,
-           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#eadfff', '#c3a6f5', '#6b4f9e'] }
+           motes: { n: 14, color: [190, 140, 255] }, icon: ['#ffffff', '#eadfff', '#c3a6f5', '#6b4f9e', '#45336b'] }
 };
-const PLATINUM_PICK = 'now';
+const PLATINUM_PICK = 'a';
 const METAL = {
     gold:     { lut: [[0.28, 0.62, 0.93, 1, 1], [0.16, 0.40, 0.72, 0.90, 0.98], [0.02, 0.06, 0.16, 0.42, 0.78]], period: 3.2,
                 shine: [CLEAR(0), CLEAR(0.42), [0.5, 255, 251, 224, 0.85], CLEAR(0.58), CLEAR(1)] },
@@ -1302,7 +1303,7 @@ const ICON_VB = {
 };
 // the little plushie shape's colours (light to dark, outline) for the trophy and coal plushies
 const ICON_COLS = {
-    platinum: () => (METAL.platinum.icon || PLATINUM_LOOKS.now.icon).concat('#2f5f74'),
+    platinum: () => METAL.platinum.icon || PLATINUM_LOOKS.now.icon,
     silver: () => ['#f4f4f4', '#c9ccd1', '#8a8e94', '#3a3d42', '#2a2c30'],
     bronze: () => ['#fdf0cd', '#e0b48c', '#a8744c', '#543622', '#3e2716'],
     coal: () => ['#4a4c52', '#2a2c31', '#17181c', '#0a0a0c', '#000000']

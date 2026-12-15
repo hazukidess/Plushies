@@ -335,6 +335,7 @@ const lookOf = list => ({ banner: list.find(c => c.kind === 'banner'), font: lis
 
 const COAL_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5 6 8.5l5-3 6 .8 4 4.7-.8 6.2-6 3.3-7.2-1z" fill="#2b2b33" stroke="#6b6f7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 10.5l3.2-2 4 .8M12 14l3.5-1" stroke="#8a8f9e" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ordinal = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const day = t => new Date(t * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
 // ---------- data ----------
@@ -536,7 +537,9 @@ function showPerson(u) {
   for (const c of extras) {                                         // trophies and the Coal plush first: they're special
     const t = document.createElement('div'); t.className = 'tile ' + c.tier;
     if (XM) t.appendChild(XM.icon(c.base, c.st));
-    const what = c.extra === 'coal' ? c.coal + ' coal' : ['', '1st', '2nd', '3rd'][c.place] + ' to collect all';
+    // trophies (5 Platinum, 5 Silver, 5 Bronze since 2026-12-15): their own finishing place. Everyone with every item is
+    // at the top of byItems in finishing order ("reached"), so their rank is that place.
+    const what = c.extra === 'coal' ? c.coal + ' coal' : (u.count === TOTAL ? ordinal(u.rank) : ['', '1st', '2nd', '3rd'][c.place]) + ' to collect all';
     t.insertAdjacentHTML('beforeend', `<span class="tn">${esc(c.name)}</span><span class="tier ${c.tier}">${what}</span><span class="when">got it ${day(u.own[c.id])}</span>`);
     box.appendChild(t);
   }

@@ -44,7 +44,10 @@ const ITEMS = {
     // (2026-12-09) theirs once their coal reaches 50 ("rewards" in gacha_catalog.js)
     coal:      { slot: 'tint',    name: '🪨 Coal plush' }
 };
-const ORDER = ['tint', 'wrap', 'lights', 'neck', 'ears', 'head', 'face', 'clip'];   // glasses go over hats/antlers so "2027" stays readable   // drawing order, back to front
+// drawing order, back to front. Glasses go over hats/antlers so "2027" stays readable.
+// (2026-12-17, Hazu) hats/antlers go behind the ears, so ears poke out over a Santa hat instead of being hidden.
+// Before: ['tint', 'wrap', 'lights', 'neck', 'ears', 'head', 'face', 'clip'] (backup/hats-behind-ears-2026-12-17/)
+const ORDER = ['tint', 'wrap', 'lights', 'neck', 'head', 'ears', 'face', 'clip'];
 const FX_ONLY = { sparkle: 1, breath: 1 };
 
 // ------------------------------------------------------------------ saved data

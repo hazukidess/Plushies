@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas gacha in numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Mountains+of+Christmas:wght@700&family=Pacifico&family=Press+Start+2P&family=Bungee&display=swap">
+<style>
+html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+:root{
+  --bg:#eef5ff; --shelf:#ffffff; --ink:#1f2a44; --muted:#5d6b88; --line:#d6e2f5;
+  --accent:#ff5c8a; --accent-ink:#ffffff; --sky:#3d8bff; --tag:#fff2f6; --new:#ffb800;
+  --common:#5d8f6a; --rare:#3d7fe0; --legend:#c98a00; --coal:#2b2b33;
+  --display:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+  --mono:ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1628; --shelf:#18223a; --ink:#eaf0ff; --muted:#9fb0d2; --line:#2a3758;
+  --accent:#ff6f98; --accent-ink:#1a0d14; --sky:#78acff; --tag:#2a1f33; --new:#ffc93d;
+  --common:#7fc293; --rare:#78acff; --legend:#ffc93d; --coal:#c9cfdd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1628; --shelf:#18223a; --ink:#eaf0ff; --muted:#9fb0d2; --line:#2a3758;
+  --accent:#ff6f98; --accent-ink:#1a0d14; --sky:#78acff; --tag:#2a1f33; --new:#ffc93d;
+  --common:#7fc293; --rare:#78acff; --legend:#ffc93d; --coal:#c9cfdd; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+
+:root{--bar:#e0437a;--track:#f6dfe8;--goldink:#8a5f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar:#ff6f98;--track:#33263f;--goldink:#ffc93d}}
+:root[data-theme="dark"]{--bar:#ff6f98;--track:#33263f;--goldink:#ffc93d}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.5px;text-wrap:balance}
+h1 span{color:var(--accent)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0}
+section{margin-top:44px}
+.lede{margin:8px 0 0;color:var(--muted);font-weight:700;max-width:62ch}
+.guide-link{display:inline-block;margin-top:14px;font-family:var(--display);font-weight:600;font-size:17px;color:var(--accent-ink);background:var(--accent);text-decoration:none;border-radius:999px;padding:9px 18px}
+.guide-link:hover{filter:brightness(1.05)}
+.guide-link:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sub{margin:4px 0 0;color:var(--muted);font-weight:700;font-size:15px;max-width:68ch}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.chip{border:2px solid var(--line);background:var(--shelf);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.search{display:flex;align-items:center;gap:10px;background:var(--shelf);border:2px solid var(--line);border-radius:999px;padding:0 16px;margin-top:18px;max-width:560px}
+.search:focus-within{border-color:var(--sky)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:11px 0;outline:none;min-width:0}
+.search svg{flex:none;color:var(--muted)}
+.empty{padding:14px 4px 0;color:var(--muted);font-weight:800}
+.card{background:var(--shelf);border:1.5px solid var(--line);border-radius:20px}
+
+/* plushies */
+.pl{position:relative;flex:none}
+.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.pl svg.xm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pl.none{display:grid;place-items:center}
+.pl.none svg{width:88%;height:70%;overflow:visible}
+.xm .xm-tw{animation:xm-tw 1.7s ease-in-out infinite}
+@keyframes xm-tw{0%,100%{opacity:1}50%{opacity:.15}}
+
+.pl.coal{filter:drop-shadow(0 0 1.5px #aab4c8)}
+
+/* one person's card */
+#me{margin-top:18px;scroll-margin-top:12px}
+.mine{overflow:hidden}
+.profile{position:relative;display:flex;gap:20px;align-items:flex-end;padding:18px 22px;min-height:210px}
+.pf-info{display:grid;gap:4px;min-width:0}
+.pf-info .nm{font-family:var(--display);font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.15;overflow-wrap:anywhere}
+.plat{font-size:13px;font-weight:800;color:var(--muted)}
+.has-bn .pf-info{background:rgba(10,14,28,.62);color:#fff;border-radius:14px;padding:8px 14px}
+.has-bn .plat{color:#d6def0}
+.won{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.won span{font-size:13.5px;font-weight:800;background:#ffb800;color:#2b1d00;border-radius:99px;padding:2px 11px}
+.close{position:absolute;top:12px;right:12px;background:var(--shelf);border:2px solid var(--line);border-radius:99px;padding:5px 14px;font-weight:800;cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--line)}
+.fact{padding:14px 18px 16px;min-width:0;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin:0 -1.5px -1.5px 0}
+.fact .k{font-weight:800;color:var(--muted);font-size:14px}
+.fact .v{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.fact .v.small{font-size:20px;line-height:1.25}
+.fact .d{font-weight:700;color:var(--muted);font-size:14px;line-height:1.4;margin-top:2px}
+.fact .pics{display:flex;gap:8px;align-items:center;min-height:38px;margin-top:4px}
+.xm-icon{width:44px;height:36px;overflow:visible;flex:none}
+
+/* totals */
+.totals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:26px}
+.totals div{padding:16px 18px;border-right:1.5px solid var(--line);min-width:0}
+.totals div:last-child{border-right:0}
+.totals b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(24px,2.7vw,32px);line-height:1.15}
+.totals span{font-weight:700;color:var(--muted);font-size:14.5px;line-height:1.35;display:block}
+
+/* golden wall */
+.goldhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.goldhead .big{font-family:var(--display);font-weight:700;font-size:clamp(64px,10vw,104px);line-height:.95;color:var(--goldink)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 6px;padding:18px 14px 14px;margin-top:14px}
+.wp{border:0;background:transparent;padding:6px 2px 4px;border-radius:14px;cursor:pointer;display:grid;justify-items:center;align-content:end;gap:5px;min-width:0}
+.wp:hover{background:var(--tag)}
+.wp .wn{font-size:12px;font-weight:800;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp.no .pl{filter:grayscale(1);opacity:.38}
+.wp.no .wn{color:var(--muted)}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.award{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;padding:16px 12px}
+.award .pls{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:128px;margin-bottom:8px}
+.award .at{font-weight:800;color:var(--muted);font-size:14px}
+.who{border:0;background:transparent;padding:0;cursor:pointer;font-family:var(--display);font-weight:600;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.who:hover{color:var(--accent);text-decoration:underline}
+.award .why{font-weight:700;font-size:14.5px;line-height:1.4;margin-top:2px}
+
+/* ranked bars */
+.rows{display:grid;margin-top:12px;padding:8px 18px}
+.r{display:grid;align-items:center;gap:12px;padding:7px 0;border-top:1.5px solid var(--line)}
+.r:first-child{border-top:0}
+.board .r{grid-template-columns:30px 46px minmax(0,190px) minmax(0,1fr) 64px}
+.r .rk{font-family:var(--display);font-weight:600;font-size:18px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.r .av{display:grid;place-items:center;height:54px}
+.r .who{text-align:left;font-size:17px}
+.r.me{background:var(--tag);box-shadow:-10px 0 0 var(--tag),10px 0 0 var(--tag)}
+.track{height:14px;border-radius:0 4px 4px 0;min-width:0}
+.track i{display:block;height:100%;min-width:3px;background:var(--bar);border-radius:0 4px 4px 0}
+.r .val{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
+.more{margin-top:10px}
+
+.own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;padding:8px 18px;margin-top:12px}
+.own .r{grid-template-columns:46px minmax(0,172px) minmax(0,1fr) 46px;border-top:0;border-bottom:1.5px solid var(--line);min-height:54px}
+.own .iname{font-weight:800;line-height:1.2;font-size:15.5px}
+.own .meter{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.own .meter i{display:block;height:100%;background:var(--bar);border-radius:99px}
+.tier{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;border-radius:99px;padding:0 8px;color:#fff;margin-top:2px}
+.tier.common{background:#4b7a57}.tier.rare{background:#2f6fce}.tier.legendary{background:#c98a00;color:#2b1d00}
+.tier.mythic{background:linear-gradient(90deg,#d6336c,#b35900,#22803f,#2f66c4,#8648d3)}
+
+/* pulls per stream + most worn */
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+.chart{padding:18px 18px 12px;margin-top:12px;position:relative}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:210px;align-items:end;border-bottom:1.5px solid var(--line)}
+.col{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:0;background:transparent;padding:0;cursor:default;min-width:0}
+.col i{display:block;width:min(24px,70%);background:var(--bar);border-radius:4px 4px 0 0}
+.col:hover i,.col:focus-visible i{filter:brightness(1.15)}
+.col b{font-weight:800;font-size:14px;margin-bottom:3px}
+.xl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;padding-top:5px}
+.xc{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.worn{padding:6px 18px;margin-top:12px}
+.worn .r{grid-template-columns:46px minmax(0,1fr) auto;min-height:52px}
+.worn .iname{font-weight:800}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;line-height:1.35;border-radius:10px;padding:7px 11px;max-width:260px}
+#tip b{display:block}
+
+@media (max-width:900px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .totals div:nth-child(3){border-right:0}.totals div:nth-child(-n+3){border-bottom:1.5px solid var(--line)}
+  .awards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .own,.two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  section{margin-top:36px}
+  .profile{padding:16px;gap:12px;min-height:170px}
+  .fact{padding:12px 14px}.fact .v{font-size:24px}
+  .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .totals div{border-bottom:1.5px solid var(--line)}
+  .totals div:nth-child(3){border-right:1.5px solid var(--line)}.totals div:nth-child(even){border-right:0}.totals div:nth-child(n+5){border-bottom:0}
+  .wall{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:12px 8px}
+  .rows,.own,.worn{padding:6px 12px}
+  .board .r{grid-template-columns:24px 40px minmax(0,1fr) 54px;gap:4px 10px}
+  .board .track{grid-column:3/-1;grid-row:2;height:10px}
+  .board .rk,.board .av{grid-row:1/3}
+  .own .r{grid-template-columns:42px minmax(0,1fr) 46px;gap:4px 10px;padding:8px 0}
+  .own .meter{grid-column:2/-1}
+  .award{padding:12px 8px}.award .pls{height:112px}
+  .chart{padding:16px 10px 10px}
+  .xl span:nth-child(even){visibility:hidden}
+}
+/* website cosmetics: name fonts */
+.nf-xmas{font-family:'Mountains of Christmas',cursive!important;font-weight:700!important}
+.nf-script{font-family:'Pacifico',cursive!important;font-weight:400!important}
+.nm.nf-script{line-height:1.6}
+.nf-pixel{font-family:'Press Start 2P',monospace!important;font-size:.72em!important;line-height:1.5!important}
+.nf-bold{font-family:'Bungee',sans-serif!important;font-weight:400!important}
+/* name effects */
+.fx-gold{background:linear-gradient(100deg,#a77a10 0%,#f2c94c 28%,#fff7d1 42%,#f2c94c 56%,#a77a10 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 3.2s linear infinite}
+.fx-frost{color:#1f86e0!important;text-shadow:0 0 8px rgba(120,205,255,.95),0 0 2px #fff}
+.has-bn .fx-frost{color:#e9f7ff!important;text-shadow:0 0 10px #59bfff,0 0 3px #9fe0ff}
+.fx-candy{background:repeating-linear-gradient(135deg,#e0303d 0 7px,#ffffff 7px 14px);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:1px #a3101c}
+.fx-twinkle{animation:twinkle 1.8s ease-in-out infinite}
+.fx-twinkle::after{content:" ✦";color:#f2b900;animation:twinkle 1.8s ease-in-out infinite reverse}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes twinkle{0%,100%{text-shadow:0 0 0 rgba(255,200,40,0)}50%{text-shadow:0 0 12px rgba(255,200,40,.95)}}
+/* banners (background of their row) */
+.bn-snow{background:radial-gradient(circle,#fff 0 1.6px,transparent 2.6px) 0 0/46px 46px,radial-gradient(circle,#fff 0 1px,transparent 2px) 23px 17px/31px 31px,linear-gradient(#0d1b3d,#2b4f86);animation:snowfall 9s linear infinite}
+.bn-candy{background:repeating-linear-gradient(135deg,#d3202e 0 26px,#fbf6ef 26px 52px)}
+.bn-aurora{background:linear-gradient(120deg,#06142e,#0b3d4a 30%,#1fa37a 48%,#7b4bd1 66%,#0b3d4a 82%,#06142e);background-size:300% 100%;animation:aurora 12s ease-in-out infinite alternate}
+.bn-fireplace{background:radial-gradient(ellipse 60% 70% at 50% 115%,#ffd27a 0,#ff7a1a 30%,#a3240e 58%,transparent 80%),repeating-linear-gradient(0deg,#4a2116 0 26px,#2e130c 26px 29px)}
+.bn-gingerbread{background:radial-gradient(circle at 50% 0,#fffaf0 0 10px,transparent 11px) 0 -2px/30px 16px repeat-x,radial-gradient(circle,#ff5560 0 4px,transparent 5px) 12px 60px/64px 64px,radial-gradient(circle,#ffffff 0 3px,transparent 4px) 44px 92px/64px 64px,linear-gradient(#c27a3a,#8a4a1c)}
+@keyframes snowfall{to{background-position:0 46px,23px 48px,0 0}}
+@keyframes aurora{to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.fx-gold,.fx-twinkle,.fx-twinkle::after,.bn-snow,.bn-aurora,.xm .xm-tw{animation:none}}
+footer{margin-top:40px;color:var(--muted);font-weight:700;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Christmas <span>gacha</span> in numbers</h1>
+    <p class="lede" id="lede"></p>
+    <a class="guide-link" href="christmas.html">← Christmas collection</a>
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search your name…" autocomplete="off">
+    </label>
+    <div class="chips" id="matches"></div>
+    <div class="empty" id="nobody" hidden>Nobody with that name has pulled yet.</div>
+  </header>
+  <div id="me" hidden></div>
+  <div class="totals card" id="totals"></div>
+
+  <section>
+    <div class="goldhead"><div class="big" id="goldpct"></div><div><h2>have a Golden plush</h2><p class="sub" id="goldsub"></p></div></div>
+    <div class="wall card" id="wall"></div>
+  </section>
+
+  <section>
+    <h2>Special mentions</h2>
+    <div class="awards" id="awards"></div>
+  </section>
+
+  <section>
+    <h2>Top 10</h2>
+    <div class="chips" id="tabs"></div>
+    <p class="sub" id="boardsub" style="margin-top:12px"></p>
+    <div class="rows card board" id="board"></div>
+    <button class="chip more" id="more"></button>
+  </section>
+
+  <section>
+    <h2>How many people have each item</h2>
+    <p class="sub" id="ownsub"></p>
+    <div class="own card" id="own"></div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Pulls per stream</h2>
+      <p class="sub" id="daysub"></p>
+      <div class="chart card"><div class="cols" id="cols"></div><div class="xl" id="xl"></div><div class="xc">December</div></div>
+    </div>
+    <div>
+      <h2>Most worn</h2>
+      <p class="sub">What people put on their plushies.</p>
+      <div class="worn card" id="worn"></div>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>window.GACHA_PLUSH_DIR = 'gacha/plush/'; window.GACHA_ASSET_DIR = 'gacha/';</script>
+<script src="gacha/xmas_fit.js"></script>
+<script src="gacha/xmas_adjust.js" onerror="this.remove()"></script>
+<script src="gacha/plushie_xmas.js"></script>
+<script src="gacha/items.js"></script>
+<script src="gacha/stats_data.js"></script>
+<script>
+const S = window.GACHA_STATS, CATALOG = window.GACHA_CATALOG, XM = window.PlushieXmas, FIT = window.PLUSHIE_XMAS_FIT || {};
+const IMG = n => (window.GACHA_PLUSH_DIR || '../../') + encodeURIComponent(n) + '.png';
+const ASSET = p => encodeURI((window.GACHA_ASSET_DIR || '') + p);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Math.round(n).toLocaleString('en-US');
+const ordinal = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const date = t => new Date(t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const dayName = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
+const small = matchMedia('(max-width:640px)');
+
+// ---------- catalog ----------
+const ITEMS = CATALOG.items.map(c => ({ id: c.id, name: c.name, tier: c.tier, base: c.draw, st: c.look | 0, kind: 'item' }));
+const EXTRA = [].concat(CATALOG.medals || [], CATALOG.rewards || []).map(c => ({ id: c.id, name: c.name, base: c.draw, st: 0, kind: 'item', extra: true }));
+const COSM = [].concat((CATALOG.banners || []).map(c => ({ kind: 'banner', ...c })), (CATALOG.fonts || []).map(c => ({ kind: 'font', ...c })), (CATALOG.effects || []).map(c => ({ kind: 'fx', ...c })));
+const COMMUNITY = S.community.map(c => ({ kind: 'banner', community: true, ...c }));
+const AVATAR = S.avatar.map(c => ({ kind: 'avatar', ...c }));
+const BY_ID = Object.fromEntries([].concat(ITEMS, EXTRA, COSM, COMMUNITY, AVATAR).map(c => [c.id, c]));
+const TOTAL = ITEMS.length, P = S.people;
+const nameOf = ([kind, id]) => kind === 'coal' ? 'coal' : kind === 'timeout' ? 'a timeout' : kind === 'avatar' ? `the ${BY_ID[id].name} outfit` : (BY_ID[id] || {}).kind === 'banner' ? BY_ID[id].name + ' banner' : (BY_ID[id] || {}).name || id;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ranks (ties: whoever pulled more is first, except where a date decides)
+const finishers = P.filter(u => u.items === TOTAL).sort((a, b) => a.reached - b.reached);
+finishers.forEach((u, i) => u.place = i + 1);
+const rank = (list, key, v) => list.forEach(u => u[key] = list.findIndex(x => x[v] === u[v]) + 1);      // same number, same place
+const byPulls = P.slice().sort((a, b) => b.pulls - a.pulls); rank(byPulls, 'pullRank', 'pulls');
+const byCoal = P.filter(u => u.coal).sort((a, b) => b.coal - a.coal || a.coalAt - b.coalAt); rank(byCoal, 'coalRank', 'coal');
+const byLuck = P.filter(u => u.luck != null).sort((a, b) => b.luck - a.luck || b.pulls - a.pulls); rank(byLuck, 'luckRank', 'luck');
+
+// ---------- drawing ----------
+const spot = c => c.kind !== 'item' ? c.kind : XM && XM.ITEMS[c.base] ? XM.ITEMS[c.base].slot : c.base;
+function worn(u) {                                  // one thing per spot, the last one wins
+  const m = new Map();
+  for (const id of u.wear) { const c = BY_ID[id]; if (c && (u.own[id] || c.community)) m.set(spot(c), c); }
+  return [...m.values()];
+}
+function plushEl(u, h, list) {
+  const d = document.createElement('div'); d.className = 'pl';
+  const fn = u.plush + '.png', A = (FIT[fn] && FIT[fn].aspect) || 0.75;
+  d.style.height = h + 'px'; d.style.width = Math.round(h * A) + 'px';
+  if (!u.plush) { d.classList.add('none'); if (XM) d.appendChild(XM.icon(u.own.gold ? 'gold' : 'silver', 0)); return d; }   // no plushie claimed: a little plushie shape
+  const img = new Image(); img.alt = ''; img.src = IMG(u.plush); d.appendChild(img);
+  const o = { st: {} };
+  if (XM) for (const c of list || worn(u)) if (c.kind === 'item' && XM.ITEMS[c.base]) { o[XM.ITEMS[c.base].slot] = c.base; o.st[c.base] = c.st; }
+  if (o.tint === 'coal') d.classList.add('coal');
+  if (XM) XM.render(d, { fn, aspect: A, src: img.src, outfit: o });
+  return d;
+}
+const COAL_SVG = '<svg class="xm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.5 6 8.5l5-3 6 .8 4 4.7-.8 6.2-6 3.3-7.2-1z" fill="#2b2b33" stroke="#8a8f9e" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const CLOCK_SVG = '<svg class="xm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
+function thingPic([kind, id]) {
+  const c = BY_ID[id];
+  if (c && c.kind === 'item' && XM) return XM.icon(c.base, c.st);
+  const t = document.createElement('span'); t.style.display = 'contents';
+  if (kind === 'coal') t.innerHTML = COAL_SVG;
+  else if (kind === 'timeout') t.innerHTML = CLOCK_SVG;
+  else {
+    const s = document.createElement('span'); s.style.cssText = 'width:52px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--line);overflow:hidden;flex:none';
+    if (c && c.kind === 'banner') { if (c.image) s.style.background = `center/cover url("${ASSET(c.image)}")`; else { s.style.background = ''; s.classList.add('bn-' + c.id.replace('banner_', '')); } }
+    else if (c && c.kind === 'avatar') s.textContent = '👗';
+    else if (c) { const a = document.createElement('span'); a.textContent = 'Aa'; a.className = (c.kind === 'font' ? 'nf-' : 'fx-') + c.id.replace(/^(font|fx)_/, ''); s.appendChild(a); }
+    t.appendChild(s);
+  }
+  return t;
+}
+function applyBanner(el, c) {
+  if (!c) return; el.classList.add('has-bn');
+  const pic = (small.matches && c.imagePhone) || c.image;
+  if (pic) el.style.background = `center/cover no-repeat url("${ASSET(pic)}"), #26314d`; else el.classList.add('bn-' + c.id.replace(/^banner_/, ''));
+}
+function whoBtn(u) { const b = document.createElement('button'); b.className = 'who'; b.textContent = u.n; b.onclick = () => open(u); return b; }
+
+// ---------- special mentions ----------
+const tops = (list, f) => { const m = Math.max(...list.map(f)); return list.filter(u => f(u) === m); };
+const AWARDS = (() => {
+  const a = [], add = (title, us, why) => us.length && a.push({ title, us, why });
+  if (finishers.length) {
+    add('First to collect everything', [finishers[0]], `Had all ${TOTAL} items on ${date(finishers[0].reached)}`);
+    const q = tops(finishers, u => -u.finishPulls); add('Needed the fewest pulls', q, `All ${TOTAL} items in only ${q[0].finishPulls} pulls`);
+  }
+  const g = P.filter(u => u.goldAt), f = tops(g, u => -u.goldAt); add('Fastest gold', f, `Golden plush on ${f.length > 1 ? 'their' : 'the'} ${ordinal(f[0].goldAt)} pull`);
+  const no = tops(P.filter(u => !u.own.gold), u => u.pulls); add('Santa owes them one', no, `${no[0].pulls} pulls and still no Golden plush`);
+  const b = tops(P.filter(u => u.best), u => u.best.score); add('Best single pull', b, b[0].best.things.map(nameOf).reverse().join(', ') + ', all at once');
+  const d = tops(P, u => u.days); add(d[0].days === S.days.length ? 'Never missed a stream' : 'Most streams', d, `Pulled on ${d[0].days === S.days.length ? 'all ' : ''}${d[0].days} streams`);
+  const t = tops(P, u => u.tripleCoal); add('Worst pulls', t, `Opened three coal in one pull, ${t[0].tripleCoal === 1 ? 'once' : t[0].tripleCoal === 2 ? 'twice' : t[0].tripleCoal + ' times'}`);
+  const c = tops(P, u => u.community); add('Banner finders', c, `Unlocked ${c[0].community} community banners for everyone`);
+  return a;
+})();
+for (const a of AWARDS) {
+  const el = document.createElement('div'); el.className = 'award card';
+  const pls = document.createElement('div'); pls.className = 'pls';
+  const h = small.matches ? (a.us.length > 1 ? 84 : 108) : (a.us.length > 1 ? 108 : 124);
+  a.us.slice(0, 2).forEach(u => pls.appendChild(plushEl(u, h)));
+  const names = document.createElement('div');
+  a.us.slice(0, 2).forEach((u, i) => { if (i) names.append(' and '); names.appendChild(whoBtn(u)); });
+  if (a.us.length > 2) names.append(` and ${a.us.length - 2} more`);
+  const at = document.createElement('div'); at.className = 'at'; at.textContent = a.title;
+  const why = document.createElement('div'); why.className = 'why'; why.textContent = a.why;
+  el.append(pls, at, names, why); $('awards').appendChild(el);
+}
+
+// ---------- one person's card ----------
+let current = null;
+const luckText = u => u.luck === 100 ? 'Average' : (u.luck > 100 ? '+' : '−') + Math.abs(u.luck - 100) + '%';
+function open(u, quiet) {
+  current = u; $('matches').textContent = ''; $('nobody').hidden = true;
+  const list = worn(u), look = k => list.find(c => c.kind === k), me = $('me');
+  me.innerHTML = `<article class="mine card"><div class="profile"><div class="pp"></div><div class="pf-info"><div class="nm"></div><div class="plat">${u.p === 'youtube' ? 'YouTube' : 'Twitch'}, pulling since ${date(Math.min(...Object.values(u.own)))}</div><div class="won"></div></div><button class="close">Close</button></div><div class="facts"></div></article>`;
+  applyBanner(me.querySelector('.profile'), look('banner'));
+  me.querySelector('.pp').appendChild(plushEl(u, small.matches ? 138 : 176));
+  const nm = me.querySelector('.nm'); nm.textContent = u.n;
+  if (look('font')) nm.classList.add('nf-' + look('font').id.replace('font_', ''));
+  if (look('fx')) nm.classList.add('fx-' + look('fx').id.replace('fx_', ''));
+  const won = AWARDS.filter(a => a.us.includes(u)).map(a => a.title);
+  if (u.pullRank === 1) won.unshift('Most pulls'); if (u.coalRank === 1) won.push('Most coal'); if (u.luckRank === 1) won.push('Luckiest');
+  me.querySelector('.won').innerHTML = won.map(w => `<span>${esc(w)}</span>`).join('');
+  me.querySelector('.close').onclick = () => { close(); $('q').value = ''; };
+  const F = me.querySelector('.facts');
+  const fact = (k, v, d, pics, sm) => {
+    const e = document.createElement('div'); e.className = 'fact';
+    e.innerHTML = `<div class="k">${k}</div>` + (pics ? '<div class="pics"></div>' : '') + (v ? `<div class="v${sm ? ' small' : ''}">${esc(v)}</div>` : '') + `<div class="d">${esc(d)}</div>`;
+    if (pics) pics.forEach(t => e.querySelector('.pics').appendChild(thingPic(t)));
+    F.appendChild(e);
+  };
+  fact('Pulls', num(u.pulls), `${num(u.pulls * 3)} presents opened. ${ordinal(u.pullRank)} out of ${P.length} people.`);
+  fact('Collection', `${u.items} / ${TOTAL}`, u.place ? `${ordinal(u.place)} to finish, after ${u.finishPulls} pulls.` : `${plural(TOTAL - u.items, 'item')} to go.`);
+  fact('Golden plush', u.own.gold ? 'Got it' : 'Not yet', u.own.gold ? `On pull number ${u.goldAt}.` + (u.gold > 1 ? ` They've pulled ${u.gold} by now.` : '') : `${plural(u.pulls, 'pull')} and still looking.`);
+  if (u.luck != null) { const worse = byLuck.filter(x => x.luck < u.luck).length; fact('Luck', luckText(u), (u.luck === 100 ? 'As many rare finds as the average person.' : `${u.luck > 100 ? 'More' : 'Fewer'} rare finds than average.`) + ` Luckier than ${worse} of ${byLuck.length - 1} people.`); }
+  else fact('Luck', 'Too early', `Shows up after ${S.minPulls} pulls.`);
+  fact('Coal', num(u.coal), u.coalRank ? `${ordinal(u.coalRank)} on the naughty list.` : 'Santa has no complaints.');
+  if (u.most) fact('Pulled the most', BY_ID[u.most[0]].name, plural(u.most[1], 'time') + '.', [['item', u.most[0]]], true);
+  if (u.best) fact('Best pull', '', cap(u.best.things.map(nameOf).join(', ')) + `. ${date(u.best.at)}.`, u.best.things);
+  fact('Streams', `${u.days} / ${S.days.length}`, u.timeouts ? `And pulled ${plural(u.timeouts, 'timeout')}.` : 'And never pulled a timeout.');
+  me.hidden = false; drawBoard();
+  if (!quiet) me.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+function close() { current = null; $('me').hidden = true; $('me').textContent = ''; drawBoard(); }
+
+// ---------- search ----------
+function search() {
+  const t = $('q').value.trim().replace(/^@/, '').toLowerCase(), m = $('matches'); m.textContent = ''; $('nobody').hidden = true;
+  if (!t) return close();
+  const hit = P.find(u => u.n.toLowerCase() === t), found = P.filter(u => u.n.toLowerCase().includes(t));
+  if (hit || found.length === 1) return open(hit || found[0], true);
+  close(); $('nobody').hidden = !!found.length;
+  for (const u of found.slice(0, 12)) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = u.n; b.onclick = () => { $('q').value = u.n; open(u, true); }; m.appendChild(b); }
+}
+let st; $('q').addEventListener('input', () => { clearTimeout(st); st = setTimeout(search, 150); });
+
+// ---------- totals ----------
+const last = S.days[S.days.length - 1].d, h = Math.floor(S.totals.silencedMinutes / 60), mi = S.totals.silencedMinutes % 60;
+$('lede').textContent = `Everything that came out of the presents from ${dayName(S.from)} to ${dayName(last)}. Search your name, or click anyone's plushie, to see their card.`;
+$('totals').innerHTML = [[num(S.totals.pulls), 'pulls'], [num(S.totals.things), 'presents opened'], [P.length, 'people who pulled'], [finishers.length, `people have all ${TOTAL} items`],
+  [num(S.totals.coal), 'pieces of coal'], [`${h} h ${mi} min`, 'spent in timeout, all together']].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+// ---------- golden wall ----------
+const gold = P.filter(u => u.own.gold).sort((a, b) => a.own.gold - b.own.gold), rest = P.filter(u => !u.own.gold).sort((a, b) => b.pulls - a.pulls);
+$('goldpct').textContent = Math.round(gold.length / P.length * 100) + '%';
+$('goldsub').textContent = `${gold.length} of the ${P.length} people who pulled. Everyone is here: gold if they have it, in the order they got it, and grey if they're still looking.`;
+const GOLD = ITEMS.find(c => c.base === 'gold');
+for (const u of gold.concat(rest)) {
+  const b = document.createElement('button'); b.className = 'wp' + (u.own.gold ? '' : ' no');
+  b.appendChild(plushEl(u, small.matches ? 76 : 92, u.own.gold ? [GOLD] : []));
+  b.insertAdjacentHTML('beforeend', `<span class="wn">${esc(u.n)}</span>`);
+  b.dataset.tip = `<b>${esc(u.n)}</b>` + (u.own.gold ? `Golden plush on ${date(u.own.gold)}` : `${plural(u.pulls, 'pull')}, no Golden plush yet`);
+  b.onclick = () => open(u); $('wall').appendChild(b);
+}
+
+// ---------- top 10 ----------
+const BOARDS = [
+  { t: 'Most pulls', s: 'Everyone who kept coming back for more presents.', l: byPulls, v: u => u.pulls },
+  { t: 'Luckiest', s: `How many more rare things someone found than the average person with the same number of pulls. Rare things are legendary items, Golden plushies, community banners and outfits for Hazu. Only people with ${S.minPulls} pulls or more.`, l: byLuck.filter(u => u.luck > 100), v: u => u.luck - 100, f: luckText },
+  { t: 'Most golden', s: 'How many times they pulled a Golden plush. One is enough to wear it, the others are for bragging.', l: P.filter(u => u.gold).sort((a, b) => b.gold - a.gold || a.own.gold - b.own.gold), v: u => u.gold },
+  { t: 'Fewest pulls to finish', s: `How many pulls it took to get all ${TOTAL} items. Shorter is better.`, l: finishers.slice().sort((a, b) => a.finishPulls - b.finishPulls || a.reached - b.reached), v: u => u.finishPulls },
+  { t: 'Most timeouts', s: 'Presents with a 2 minute timeout inside.', l: P.filter(u => u.timeouts).sort((a, b) => b.timeouts - a.timeouts || b.pulls - a.pulls), v: u => u.timeouts },
+];
+let tab = 0, all = false;
+BOARDS.forEach((b, i) => { const c = document.createElement('button'); c.className = 'chip'; c.textContent = b.t; c.onclick = () => { tab = i; all = false; drawBoard(); }; $('tabs').appendChild(c); });
+function drawBoard() {
+  const B = BOARDS[tab], box = $('board'), list = all ? B.l : B.l.slice(0, 10), max = Math.max(...list.map(B.v));
+  [...$('tabs').children].forEach((c, i) => c.setAttribute('aria-pressed', i === tab));
+  $('boardsub').textContent = B.s; box.textContent = '';
+  list.forEach((u, i) => {
+    const r = document.createElement('div'); r.className = 'r' + (u === current ? ' me' : '');
+    const place = B.l.findIndex(x => B.v(x) === B.v(u)) + 1;                 // same number, same place
+    r.innerHTML = `<span class="rk">${place}</span><span class="av"></span><span class="ws"></span><span class="track"><i style="width:${B.v(u) / max * 100}%"></i></span><span class="val">${B.f ? B.f(u) : num(B.v(u))}</span>`;
+    r.querySelector('.av').appendChild(plushEl(u, 52)); r.querySelector('.ws').replaceWith(whoBtn(u)); box.appendChild(r);
+  });
+  $('more').hidden = B.l.length <= 10; $('more').textContent = all ? 'Show only the top 10' : `Show all ${B.l.length}`;
+}
+$('more').onclick = () => { all = !all; drawBoard(); };
+drawBoard();
+
+// ---------- how many people have each item ----------
+$('ownsub').textContent = `Out of the ${P.length} people who pulled, starting with the item the fewest people have.`;
+const have = ITEMS.map(c => ({ c, n: P.filter(u => u.own[c.id]).length })).sort((a, b) => a.n - b.n);
+for (const { c, n } of have) {
+  const r = document.createElement('div'), p = Math.round(n / P.length * 100); r.className = 'r';
+  r.dataset.tip = `<b>${esc(c.name)}</b>${n} of ${P.length} people have it`;
+  r.appendChild(XM.icon(c.base, c.st));
+  r.insertAdjacentHTML('beforeend', `<span><span class="iname">${esc(c.name)}</span><br><span class="tier ${c.tier}">${c.tier}</span></span><span class="meter"><i style="width:${p}%"></i></span><span class="val">${p}%</span>`);
+  $('own').appendChild(r);
+}
+
+// ---------- pulls per stream ----------
+const most = Math.max(...S.days.map(d => d.pulls)), peak = S.days.find(d => d.pulls === most), free = '2026-12-24';
+$('daysub').textContent = `The busiest was ${dayName(peak.d)} with ${num(peak.pulls)} pulls` + (peak.d === free ? ', when they were free.' : '.');
+for (const d of S.days) {
+  const b = document.createElement('button'); b.className = 'col'; b.setAttribute('aria-label', `${dayName(d.d)}: ${d.pulls} pulls by ${d.people} people`);
+  b.innerHTML = (d === peak ? `<b>${d.pulls}</b>` : '') + `<i style="height:${d.pulls / most * 88}%"></i>`;
+  b.dataset.tip = `<b>${dayName(d.d)}</b>${d.pulls} pulls by ${d.people} people`; $('cols').appendChild(b);
+  $('xl').insertAdjacentHTML('beforeend', `<span>${+d.d.slice(8)}</span>`);
+}
+
+// ---------- most worn ----------
+const wears = new Map(); for (const u of P) for (const c of worn(u)) if (c.kind === 'item') wears.set(c, (wears.get(c) || 0) + 1);
+for (const [c, n] of [...wears].sort((a, b) => b[1] - a[1]).slice(0, 5)) {
+  const r = document.createElement('div'); r.className = 'r'; r.appendChild(XM.icon(c.base, c.st));
+  r.insertAdjacentHTML('beforeend', `<span class="iname">${esc(c.name)}</span><span class="val">${n} people</span>`); $('worn').appendChild(r);
+}
+$('foot').textContent = `Counted up to ${new Date(S.updated * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+
+// ---------- tooltip ----------
+const tip = $('tip');
+function showTip(e) {
+  const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; }
+  tip.innerHTML = t.dataset.tip; tip.hidden = false;
+  const r = t.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top;
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, x + 12)) + 'px';
+  tip.style.top = (y - tip.offsetHeight - 12 < 8 ? y + 18 : y - tip.offsetHeight - 12) + 'px';
+}
+document.addEventListener('pointermove', showTip); document.addEventListener('pointerdown', showTip); document.addEventListener('focusin', showTip);
+document.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+
+const who = new URLSearchParams(location.search).get('who');
+if (who) { $('q').value = who; search(); }
+</script>
+</body>
+</html>
